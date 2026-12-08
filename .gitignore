@@ -1,0 +1,8 @@
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Compiled Java files
+out/
+*.class
