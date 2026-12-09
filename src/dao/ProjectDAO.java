@@ -73,6 +73,43 @@ public class ProjectDAO {
         return projects;
     }
 
+
+    // Get Project By ID
+    public Project getProjectById(int projectId) {
+
+        String sql = "SELECT * FROM projects WHERE project_id=?";
+
+        try (Connection con = DBConnection.getConnection();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+
+            ps.setInt(1, projectId);
+
+            try (ResultSet rs = ps.executeQuery()) {
+
+                if (rs.next()) {
+
+                    Project project = new Project();
+
+                    project.setProjectId(rs.getInt("project_id"));
+                    project.setProjectTitle(rs.getString("project_title"));
+                    project.setStudentName(rs.getString("student_name"));
+                    project.setEnrollmentNumber(rs.getString("enrollment_number"));
+                    project.setDepartment(rs.getString("department"));
+                    project.setTechnology(rs.getString("technology"));
+                    project.setDescription(rs.getString("description"));
+                    project.setProjectFile(rs.getString("project_file"));
+
+                    return project;
+                }
+            }
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+
+        return null;
+    }
+
     // 3. Update Project
     public boolean updateProject(Project project) {
 
