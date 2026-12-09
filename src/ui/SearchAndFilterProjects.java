@@ -294,6 +294,37 @@ public class SearchAndFilterProjects extends JFrame {
 
         contentPanel.add(scrollPane);
 
+        // View Details Button Panel
+
+        JPanel buttonPanel = new JPanel(
+                new FlowLayout(FlowLayout.RIGHT, 20, 10)
+        );
+
+        buttonPanel.setBackground(new Color(242, 244, 250));
+
+// View Details Button
+        JButton viewDetailsButton = new JButton("View Details");
+
+        viewDetailsButton.setFont(
+                new Font("Arial", Font.BOLD, 14)
+        );
+
+        viewDetailsButton.setBackground(
+                new Color(30, 35, 75)
+        );
+
+        viewDetailsButton.setForeground(Color.WHITE);
+
+        viewDetailsButton.setFocusPainted(false);
+
+        viewDetailsButton.setPreferredSize(
+                new Dimension(150, 40)
+        );
+
+        buttonPanel.add(viewDetailsButton);
+
+        contentPanel.add(buttonPanel);
+
         add(contentPanel, BorderLayout.CENTER);
 
 
@@ -327,6 +358,32 @@ public class SearchAndFilterProjects extends JFrame {
             technologyBox.setSelectedIndex(0);
 
             loadProjects();
+        });
+
+
+        // View Details Functionality
+
+        viewDetailsButton.addActionListener(e -> {
+
+            int selectedRow = projectTable.getSelectedRow();
+
+            if (selectedRow == -1) {
+
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Please select a project first!",
+                        "No Project Selected",
+                        JOptionPane.WARNING_MESSAGE
+                );
+
+                return;
+            }
+
+            int projectId = (int) tableModel.getValueAt(
+                    selectedRow, 0
+            );
+
+            new ProjectDetails(projectId);
         });
 
 
