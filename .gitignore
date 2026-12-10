@@ -6,3 +6,5 @@
 # Compiled Java files
 out/
 *.class
+# Uploaded student projects
+uploads/

@@ -2,14 +2,24 @@ package ui;
 
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
+import javax.swing.tree.DefaultMutableTreeNode;
+import javax.swing.tree.DefaultTreeModel;
+import javax.swing.tree.DefaultTreeCellRenderer;
+import javax.swing.tree.TreePath;
+
 import java.awt.*;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
+import java.io.File;
+import java.io.IOException;
+import java.util.Arrays;
 
 import dao.ProjectDAO;
 import model.Project;
 
 public class ProjectDetails extends JFrame {
 
-    private ProjectDAO projectDAO = new ProjectDAO();
+    private final ProjectDAO projectDAO = new ProjectDAO();
 
     private JLabel idValue;
     private JLabel titleValue;
@@ -17,15 +27,19 @@ public class ProjectDetails extends JFrame {
     private JLabel enrollmentValue;
     private JLabel departmentValue;
     private JLabel technologyValue;
-    private JLabel fileValue;
 
     private JTextArea descriptionArea;
 
+    private JTree fileTree;
+    private File projectFolder;
+
+    private JButton openFolderButton;
+
     public ProjectDetails(int projectId) {
 
-        // Window Settings
         setTitle("Project Locker - Project Details");
-        setSize(900, 700);
+        setSize(1000, 800);
+        setMinimumSize(new Dimension(850, 650));
         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
         setLocationRelativeTo(null);
 
@@ -35,11 +49,17 @@ public class ProjectDetails extends JFrame {
                 new Color(242, 244, 250)
         );
 
+        createUI();
 
-        // =================================
-        // HEADER PANEL
-        // =================================
+        loadProjectDetails(projectId);
 
+        setVisible(true);
+    }
+
+    // CREATE UI
+    private void createUI() {
+
+        // HEADER
         JPanel header = new JPanel(new BorderLayout());
 
         header.setBackground(new Color(30, 35, 75));
@@ -79,13 +99,9 @@ public class ProjectDetails extends JFrame {
 
         add(header, BorderLayout.NORTH);
 
-
-        // =================================
         // MAIN PANEL
-        // =================================
-
         JPanel mainPanel = new JPanel(
-                new BorderLayout(10, 10)
+                new BorderLayout(15, 15)
         );
 
         mainPanel.setBackground(
@@ -93,14 +109,10 @@ public class ProjectDetails extends JFrame {
         );
 
         mainPanel.setBorder(
-                new EmptyBorder(25, 35, 25, 35)
+                new EmptyBorder(20, 25, 20, 25)
         );
 
-
-        // =================================
         // DETAILS PANEL
-        // =================================
-
         JPanel detailsPanel = new JPanel(
                 new GridBagLayout()
         );
@@ -112,68 +124,32 @@ public class ProjectDetails extends JFrame {
                         BorderFactory.createLineBorder(
                                 new Color(220, 220, 230)
                         ),
-                        new EmptyBorder(25, 30, 25, 30)
+                        new EmptyBorder(20, 25, 20, 25)
                 )
         );
 
         GridBagConstraints gbc = new GridBagConstraints();
 
-        gbc.insets = new Insets(12, 10, 12, 10);
-
+        gbc.insets = new Insets(9, 10, 9, 10);
         gbc.fill = GridBagConstraints.HORIZONTAL;
-
         gbc.anchor = GridBagConstraints.WEST;
 
+        // PROJECT DETAILS
+        idValue = addDetail(detailsPanel, gbc, 0, "Project ID:");
 
-        // Project ID
-        idValue = addDetail(
-                detailsPanel, gbc, 0,
-                "Project ID:"
-        );
+        titleValue = addDetail(detailsPanel, gbc, 1, "Project Title:");
 
-        // Project Title
-        titleValue = addDetail(
-                detailsPanel, gbc, 1,
-                "Project Title:"
-        );
+        studentValue = addDetail(detailsPanel, gbc, 2, "Student Name:");
 
-        // Student Name
-        studentValue = addDetail(
-                detailsPanel, gbc, 2,
-                "Student Name:"
-        );
+        enrollmentValue = addDetail(detailsPanel, gbc, 3, "Enrollment Number:");
 
-        // Enrollment Number
-        enrollmentValue = addDetail(
-                detailsPanel, gbc, 3,
-                "Enrollment Number:"
-        );
+        departmentValue = addDetail(detailsPanel, gbc, 4, "Department:");
 
-        // Department
-        departmentValue = addDetail(
-                detailsPanel, gbc, 4,
-                "Department:"
-        );
+        technologyValue = addDetail(detailsPanel, gbc, 5, "Technology:");
 
-        // Technology
-        technologyValue = addDetail(
-                detailsPanel, gbc, 5,
-                "Technology:"
-        );
-
-        // Project File
-        fileValue = addDetail(
-                detailsPanel, gbc, 6,
-                "Project File:"
-        );
-
-
-        // =================================
-        // DESCRIPTION SECTION
-        // =================================
-
+        // DESCRIPTION LABEL
         gbc.gridx = 0;
-        gbc.gridy = 7;
+        gbc.gridy = 6;
         gbc.gridwidth = 2;
 
         JLabel descriptionLabel = new JLabel(
@@ -186,19 +162,17 @@ public class ProjectDetails extends JFrame {
 
         detailsPanel.add(descriptionLabel, gbc);
 
+        // DESCRIPTION AREA
+        gbc.gridy = 7;
 
-        gbc.gridy = 8;
-
-        descriptionArea = new JTextArea(5, 30);
+        descriptionArea = new JTextArea(3, 30);
 
         descriptionArea.setFont(
                 new Font("Arial", Font.PLAIN, 14)
         );
 
         descriptionArea.setLineWrap(true);
-
         descriptionArea.setWrapStyleWord(true);
-
         descriptionArea.setEditable(false);
 
         descriptionArea.setBackground(
@@ -209,20 +183,164 @@ public class ProjectDetails extends JFrame {
                 new EmptyBorder(10, 10, 10, 10)
         );
 
-        JScrollPane descriptionScroll = new JScrollPane(
-                descriptionArea
-        );
+        JScrollPane descriptionScroll =
+                new JScrollPane(descriptionArea);
 
         detailsPanel.add(descriptionScroll, gbc);
 
+        // PROJECT FILES HEADING
+        gbc.gridy = 8;
+
+        JLabel filesHeading = new JLabel("PROJECT FILES");
+
+        filesHeading.setFont(
+                new Font("Arial", Font.BOLD, 17)
+        );
+
+        filesHeading.setForeground(
+                new Color(30, 35, 75)
+        );
+
+        detailsPanel.add(filesHeading, gbc);
+
+        // OPEN FOLDER BUTTON
+        gbc.gridy = 9;
+
+        openFolderButton = new JButton("Open Project Folder");
+
+        openFolderButton.setBackground(
+                new Color(216, 161, 95)
+        );
+
+        openFolderButton.setForeground(
+                new Color(25, 42, 86)
+        );
+
+        openFolderButton.setFont(
+                new Font("Arial", Font.BOLD, 13)
+        );
+
+        openFolderButton.setFocusPainted(false);
+
+        openFolderButton.setEnabled(false);
+
+        openFolderButton.addActionListener(
+                e -> openProjectFolder()
+        );
+
+        detailsPanel.add(openFolderButton, gbc);
+
+        // FILE TREE
+        gbc.gridy = 10;
+        gbc.weighty = 1;
+        gbc.fill = GridBagConstraints.BOTH;
+
+        DefaultMutableTreeNode root =
+                new DefaultMutableTreeNode("Project Files");
+
+        fileTree = new JTree(root);
+
+        fileTree.setFont(
+                new Font("Arial", Font.PLAIN, 14)
+        );
+
+        fileTree.setRowHeight(25);
+
+        fileTree.setRootVisible(true);
+
+        fileTree.setShowsRootHandles(true);
+
+        // DISPLAY ONLY FILE AND FOLDER NAMES
+        fileTree.setCellRenderer(new DefaultTreeCellRenderer() {
+
+            @Override
+            public Component getTreeCellRendererComponent(
+                    JTree tree,
+                    Object value,
+                    boolean selected,
+                    boolean expanded,
+                    boolean leaf,
+                    int row,
+                    boolean hasFocus
+            ) {
+
+                Component component =
+                        super.getTreeCellRendererComponent(
+                                tree,
+                                value,
+                                selected,
+                                expanded,
+                                leaf,
+                                row,
+                                hasFocus
+                        );
+
+                DefaultMutableTreeNode node =
+                        (DefaultMutableTreeNode) value;
+
+                Object userObject = node.getUserObject();
+
+                if (userObject instanceof File) {
+
+                    File file = (File) userObject;
+
+                    setText(file.getName());
+                }
+
+                return component;
+            }
+        });
+
+        // DOUBLE CLICK TO OPEN FILE
+        fileTree.addMouseListener(
+                new MouseAdapter() {
+
+                    @Override
+                    public void mouseClicked(MouseEvent e) {
+
+                        if (e.getClickCount() == 2) {
+
+                            TreePath path =
+                                    fileTree.getPathForLocation(
+                                            e.getX(),
+                                            e.getY()
+                                    );
+
+                            if (path == null) {
+                                return;
+                            }
+
+                            DefaultMutableTreeNode node =
+                                    (DefaultMutableTreeNode)
+                                            path.getLastPathComponent();
+
+                            Object value = node.getUserObject();
+
+                            if (value instanceof File) {
+
+                                File file = (File) value;
+
+                                if (file.isFile()) {
+
+                                    openFile(file);
+                                }
+                            }
+                        }
+                    }
+                }
+        );
+
+        JScrollPane treeScroll = new JScrollPane(fileTree);
+
+        treeScroll.setPreferredSize(
+                new Dimension(500, 220)
+        );
+
+        detailsPanel.add(treeScroll, gbc);
 
         mainPanel.add(detailsPanel, BorderLayout.CENTER);
 
-
-        // =================================
-        // BUTTON PANEL
-        // =================================
-
+        // BACK BUTTON PANEL
         JPanel buttonPanel = new JPanel(
                 new FlowLayout(FlowLayout.RIGHT)
         );
@@ -255,25 +373,10 @@ public class ProjectDetails extends JFrame {
 
         mainPanel.add(buttonPanel, BorderLayout.SOUTH);
 
-
         add(mainPanel, BorderLayout.CENTER);
-
-
-        // =================================
-        // LOAD PROJECT DETAILS
-        // =================================
-
-        loadProjectDetails(projectId);
-
-
-        setVisible(true);
     }
 
-
-    // =================================
     // ADD DETAIL ROW
-    // =================================
-
     private JLabel addDetail(
             JPanel panel,
             GridBagConstraints gbc,
@@ -282,6 +385,7 @@ public class ProjectDetails extends JFrame {
     ) {
 
         gbc.gridwidth = 1;
+        gbc.weightx = 0;
 
         gbc.gridx = 0;
         gbc.gridy = row;
@@ -294,8 +398,8 @@ public class ProjectDetails extends JFrame {
 
         panel.add(label, gbc);
 
-
         gbc.gridx = 1;
+        gbc.weightx = 1;
 
         JLabel value = new JLabel("-");
 
@@ -312,50 +416,13 @@ public class ProjectDetails extends JFrame {
         return value;
     }
 
-
-    // =================================
-    // FETCH PROJECT FROM DATABASE
-    // =================================
-
+    // LOAD PROJECT DETAILS
     private void loadProjectDetails(int projectId) {
 
-        Project project = projectDAO.getProjectById(projectId);
+        Project project =
+                projectDAO.getProjectById(projectId);
 
-        if (project != null) {
-
-            idValue.setText(
-                    String.valueOf(project.getProjectId())
-            );
-
-            titleValue.setText(
-                    getSafeValue(project.getProjectTitle())
-            );
-
-            studentValue.setText(
-                    getSafeValue(project.getStudentName())
-            );
-
-            enrollmentValue.setText(
-                    getSafeValue(project.getEnrollmentNumber())
-            );
-
-            departmentValue.setText(
-                    getSafeValue(project.getDepartment())
-            );
-
-            technologyValue.setText(
-                    getSafeValue(project.getTechnology())
-            );
-
-            fileValue.setText(
-                    getSafeValue(project.getProjectFile())
-            );
-
-            descriptionArea.setText(
-                    getSafeValue(project.getDescription())
-            );
-
-        } else {
+        if (project == null) {
 
             JOptionPane.showMessageDialog(
                     this,
@@ -365,28 +432,230 @@ public class ProjectDetails extends JFrame {
             );
 
             dispose();
+            return;
+        }
+
+        idValue.setText(
+                String.valueOf(project.getProjectId())
+        );
+
+        titleValue.setText(
+                getSafeValue(project.getProjectTitle())
+        );
+
+        studentValue.setText(
+                getSafeValue(project.getStudentName())
+        );
+
+        enrollmentValue.setText(
+                getSafeValue(project.getEnrollmentNumber())
+        );
+
+        departmentValue.setText(
+                getSafeValue(project.getDepartment())
+        );
+
+        technologyValue.setText(
+                getSafeValue(project.getTechnology())
+        );
+
+        descriptionArea.setText(
+                getSafeValue(project.getDescription())
+        );
+
+        // LOAD PROJECT FOLDER
+        String path = project.getProjectFile();
+
+        if (path != null && !path.trim().isEmpty()) {
+
+            projectFolder = new File(path).getAbsoluteFile();
+
+            if (projectFolder.exists()) {
+
+                openFolderButton.setEnabled(true);
+
+                DefaultMutableTreeNode root =
+                        new DefaultMutableTreeNode(
+                                projectFolder.getName()
+                        );
+
+                if (projectFolder.isDirectory()) {
+
+                    addFilesToTree(
+                            projectFolder,
+                            root
+                    );
+
+                } else {
+
+                    root.add(
+                            new DefaultMutableTreeNode(projectFolder)
+                    );
+                }
+
+                fileTree.setModel(
+                        new DefaultTreeModel(root)
+                );
+
+                expandAllRows(fileTree);
+
+            } else {
+
+                DefaultMutableTreeNode root =
+                        new DefaultMutableTreeNode(
+                                "Project folder not found"
+                        );
+
+                fileTree.setModel(
+                        new DefaultTreeModel(root)
+                );
+            }
+
+        } else {
+
+            DefaultMutableTreeNode root =
+                    new DefaultMutableTreeNode(
+                            "No Project Files Available"
+                    );
+
+            fileTree.setModel(
+                    new DefaultTreeModel(root)
+            );
         }
     }
 
+    // ADD FILES AND FOLDERS RECURSIVELY
+    private void addFilesToTree(
+            File directory,
+            DefaultMutableTreeNode parent
+    ) {
 
-    // =================================
+        File[] files = directory.listFiles();
+
+        if (files == null) {
+            return;
+        }
+
+        // SORT FOLDERS FIRST, THEN FILES
+        Arrays.sort(
+                files,
+                (a, b) -> {
+
+                    if (a.isDirectory() && !b.isDirectory()) {
+                        return -1;
+                    }
+
+                    if (!a.isDirectory() && b.isDirectory()) {
+                        return 1;
+                    }
+
+                    return a.getName().compareToIgnoreCase(
+                            b.getName()
+                    );
+                }
+        );
+
+        for (File file : files) {
+
+            if (file.getName().equalsIgnoreCase(".git")) {
+                continue;
+            }
+
+            DefaultMutableTreeNode child =
+                    new DefaultMutableTreeNode(file);
+
+            parent.add(child);
+
+            if (file.isDirectory()) {
+
+                addFilesToTree(file, child);
+            }
+        }
+    }
+
+    // EXPAND ALL TREE ROWS
+    private void expandAllRows(JTree tree) {
+
+        for (int i = 0; i < tree.getRowCount(); i++) {
+
+            tree.expandRow(i);
+        }
+    }
+
+    // OPEN FILE
+    private void openFile(File file) {
+
+        try {
+
+            if (!Desktop.isDesktopSupported()) {
+
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Desktop file opening is not supported!"
+                );
+
+                return;
+            }
+
+            Desktop.getDesktop().open(file);
+
+        } catch (IOException e) {
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Unable to open file: " + e.getMessage(),
+                    "File Error",
+                    JOptionPane.ERROR_MESSAGE
+            );
+        }
+    }
+
+    // OPEN COMPLETE PROJECT FOLDER
+    private void openProjectFolder() {
+
+        if (projectFolder == null || !projectFolder.exists()) {
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Project folder not found!"
+            );
+
+            return;
+        }
+
+        try {
+
+            File folderToOpen = projectFolder.isDirectory()
+                    ? projectFolder
+                    : projectFolder.getParentFile();
+
+            if (folderToOpen != null
+                    && Desktop.isDesktopSupported()) {
+
+                Desktop.getDesktop().open(folderToOpen);
+            }
+
+        } catch (IOException e) {
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Unable to open folder: " + e.getMessage()
+            );
+        }
+    }
+
     // NULL VALUE HANDLING
-    // =================================
-
     private String getSafeValue(String value) {
 
         if (value == null || value.trim().isEmpty()) {
+
             return "Not Available";
         }
 
         return value;
     }
 
-
-    // =================================
     // MAIN METHOD FOR TESTING
-    // =================================
-
     public static void main(String[] args) {
 
         SwingUtilities.invokeLater(() -> {
