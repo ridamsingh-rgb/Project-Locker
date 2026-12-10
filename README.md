@@ -1,7 +1,9 @@
 # 📁 Project Locker
 ### College Minor & Major Project Repository Management System
 
-Project Locker is a Java-based desktop application designed to manage and organize college minor and major projects in one centralized system. It allows administrators to upload, manage, search, filter, and view project details through a simple graphical user interface.
+Project Locker is a Java-based desktop application developed to manage and organize college Minor and Major projects in a centralized system.
+
+It provides an easy-to-use graphical interface that allows administrators to upload, manage, search, filter, and view project information.
 
 The application uses Java Swing for the user interface and MySQL for storing project information.
 
@@ -9,20 +11,22 @@ The application uses Java Swing for the user interface and MySQL for storing pro
 
 ## 🎯 Project Objective
 
-The main objective of Project Locker is to provide a digital platform for maintaining college project records, reducing manual record management, and making project information easier to access and organize.
+The main objective of Project Locker is to digitize the process of managing college project records.
+
+It helps reduce manual paperwork, organize academic projects, and make project information easier to search and access.
 
 ---
 
 ## ✨ Features
 
-- **Admin Login:** Secure login for authorized administrators.
+- **Admin Login:** Login functionality for authorized administrators.
 - **Project Upload:** Upload project files and folders.
 - **Manage Projects:** Add, update, and delete project records.
 - **Search Projects:** Search projects using available project information.
 - **Filter Projects:** Filter projects by project type and academic year.
 - **Project Details:** View complete project information.
 - **File Browsing:** Browse uploaded project folders and open individual files.
-- **Dashboard:** Access project management features from a centralized dashboard.
+- **Dashboard:** Access application modules from a centralized dashboard.
 - **Cloud Database:** Store project metadata in a Railway-hosted MySQL database.
 
 ---
@@ -31,119 +35,160 @@ The main objective of Project Locker is to provide a digital platform for mainta
 
 | Technology | Purpose |
 |---|---|
-| Java | Core programming language |
+| Java | Core Programming Language |
 | Java Swing | Graphical User Interface |
-| JDBC | Database connectivity |
-| MySQL | Database management |
-| MySQL Connector/J | Java-MySQL connectivity |
-| IntelliJ IDEA | Development environment |
-| Git & GitHub | Version control |
-| Railway | Cloud database hosting |
-| jpackage | Windows application packaging |
+| JDBC | Database Connectivity |
+| MySQL | Database Management |
+| MySQL Connector/J | Java-MySQL Connectivity |
+| IntelliJ IDEA | Development Environment |
+| Git | Version Control |
+| GitHub | Source Code Hosting |
+| Railway | Cloud Database Hosting |
+| jpackage | Windows Application Packaging |
 
 ---
 
-## 🗄️ Database
-
-Project Locker uses a MySQL database named `project_locker`.
-
-The database stores information related to:
-- Administrator accounts
-- Project titles and descriptions
-- Project types
-- Academic years
-- Project file paths and other project details
-
----
-
-## 💻 Application Modules
+## 📂 Project Modules
 
 ### 1. Admin Login
-Allows authorized administrators to log in to the application.
+Allows authorized administrators to access the application.
 
 ### 2. Dashboard
-Provides access to the main application modules.
+Provides centralized access to the main application modules.
 
 ### 3. Project Upload
-Allows administrators to upload project files and folders along with project information.
+Allows administrators to upload project files and folders with project information.
 
 ### 4. Manage Projects
 Provides functionality to:
-- Add new projects
-- Update existing projects
-- Delete projects
-- View project records
+- Add new projects.
+- Update existing projects.
+- Delete projects.
+- View project records.
 
 ### 5. Search & Filter Projects
-Allows users to find projects using search and available filters.
+Allows users to search and filter projects using available project information, including project type and academic year.
 
 ### 6. Project Details
 Displays detailed project information and provides file and folder browsing functionality.
 
 ---
 
-## ⚙️ Installation & Setup
+## 🗄️ Database
 
-### Prerequisites
+Project Locker uses a MySQL database named:
 
-For development and local execution, you need:
+`project_locker`
 
-- Java Development Kit (JDK)
-- MySQL Server or access to a configured MySQL database
-- IntelliJ IDEA (recommended)
-- MySQL Connector/J
+The database stores:
+- Administrator account information.
+- Project titles.
+- Project descriptions.
+- Project types.
+- Academic years.
+- Project file paths and related information.
 
-### Step 1: Clone the Repository
+The database is hosted on Railway, allowing the application to connect to a cloud database.
 
-```bash
-git clone https://github.com/ridamsingh-rgb/Project-Locker.git
+---
+
+## 💻 Download Windows Application
+
+You can download the ready-to-run Windows application from GitHub Releases.
+
+**Latest Release:**
+
+[Project Locker v1.0.0 – Download](https://github.com/ridamsingh-rgb/Project-Locker/releases/tag/v1.0.0)
+
+### Download Instructions
+
+1. Open the GitHub Releases page.
+2. Find `ProjectLocker-Windows.zip`.
+3. Download the ZIP file.
+4. Extract the downloaded ZIP file.
+5. Open the extracted `ProjectLocker` folder.
+6. Double-click `ProjectLocker.exe`.
+
+The application package includes its Java runtime, so a separate Java installation is not required.
+
+---
+
+## ⚙️ Database Configuration for Windows
+
+The application connects to the Railway cloud MySQL database using environment variables.
+
+Before running the application on a new computer, configure the following five environment variables.
+
+| Variable Name | Description |
+|---|---|
+| `DB_HOST` | Railway public database host |
+| `DB_PORT` | Railway public TCP proxy port |
+| `DB_NAME` | MySQL database name |
+| `DB_USER` | MySQL username |
+| `DB_PASSWORD` | MySQL database password |
+
+### Step 1: Get Database Credentials
+
+1. Open your Railway Dashboard.
+2. Open the Project Locker project.
+3. Select the MySQL service.
+4. Open the Variables section.
+5. Copy the required database credentials.
+
+For the public host and port, check the MySQL service's Networking section and use its current TCP Proxy details.
+
+**Important:** Use the public TCP proxy port, not the internal MySQL port `3306`.
+
+### Step 2: Open Windows Environment Variables
+
+1. Open the Windows Start menu.
+2. Search for `Edit the system environment variables`.
+3. Open the option.
+4. Click on `Environment Variables`.
+
+### Step 3: Add Environment Variables
+
+Under User Variables, click New and add the following variables one by one:
+
+```text
+DB_HOST
+DB_PORT
+DB_NAME
+DB_USER
+DB_PASSWORD
 ```
 
-### Step 2: Open the Project
+Enter the corresponding values obtained from Railway.
 
-Open the cloned project folder in IntelliJ IDEA.
-
-### Step 3: Configure Database
-
-Configure the following environment variables before running the application:
-
-| Variable | Description |
-|---|---|
-| DB_HOST | MySQL database host |
-| DB_PORT | MySQL database port |
-| DB_NAME | Database name |
-| DB_USER | Database username |
-| DB_PASSWORD | Database password |
-
-Use your own database credentials. Never publish database passwords or private credentials on GitHub.
+Click OK to save the configuration.
 
 ### Step 4: Run the Application
 
-Run the main class:
+After configuring all five environment variables:
 
-```text
-ui.HomePage
-```
+1. Open the extracted `ProjectLocker` folder.
+2. Double-click `ProjectLocker.exe`.
+3. The application will connect to the configured cloud database.
 
-The application will open its home page.
-
----
-
-## 🖥️ Windows Application
-
-A Windows application package is provided through the GitHub Releases section.
-
-The package includes a Java runtime, so a separate Java installation is not required to launch the packaged application.
-
-**Important:**
-- An active internet connection is required to access the cloud database.
-- Database environment variables must be configured for cloud database access.
-- Uploaded project files and folders are currently stored locally on the computer where the application is running.
-- The Windows application package should be extracted before running `ProjectLocker.exe`.
+**Note:** Keep database credentials private. Never upload database passwords to GitHub or share them publicly.
 
 ---
 
-## 📂 Project Structure
+## 📋 System Requirements
+
+For the packaged Windows application:
+
+- Windows operating system.
+- Internet connection.
+- Downloaded Project Locker Windows package.
+- Configured Railway database environment variables.
+- Access to the configured cloud database.
+
+A separate JDK installation is not required for the packaged application.
+
+---
+
+## 📁 Project Structure
 
 ```text
 Project-Locker/
@@ -155,39 +200,52 @@ Project-Locker/
 │   ├── ui/
 │   └── META-INF/
 │
-├── uploads/
-│
+├── .idea/
 ├── .gitignore
 └── README.md
 ```
 
 ---
 
-## 🔮 Future Scope
+## ⚠️ Important Notes & Current Limitations
 
-The project can be enhanced in the future with:
-
-- Student and faculty login
-- Role-based access control
-- Project approval system
-- Advanced search and filtering
-- Cloud-based project file storage
-- Project analytics and reporting
-- Improved security and backup facilities
+- Project Locker is currently a Java Swing desktop application.
+- The current application provides administrator login functionality; separate student and faculty accounts are not implemented.
+- An internet connection is required to access the Railway cloud database.
+- Each new computer requires database environment configuration.
+- Project metadata is stored in the cloud database.
+- Uploaded project files and folders are currently stored locally on the computer where they are uploaded.
+- Files uploaded on one computer are not automatically available on other computers.
+- A shared cloud file storage system and backend API would be required for centralized file access.
 
 ---
 
-## 👩‍💻 Developed For
+## 🔮 Future Scope
 
-**College Minor & Major Project**
+The project can be enhanced with:
 
-Veer Bahadur Singh Purvanchal University
+- Separate student and faculty login.
+- Role-based access control.
+- Project approval system.
+- Advanced search and filtering.
+- Centralized cloud file storage.
+- Project analytics and reporting.
+- Automated database backups.
+- Web-based access for students and teachers.
+
+---
+
+## 👩‍💻 Academic Project Information
 
 **Project Name:** Project Locker
 
-**Project Type:** Desktop Application
+**Project Type:** College Minor & Major Project
+
+**Application Type:** Desktop Application
 
 **Primary Language:** Java
+
+**University:** Veer Bahadur Singh Purvanchal University
 
 ---
 
@@ -197,4 +255,4 @@ This project is developed for academic purposes.
 
 ---
 
-⭐ If you find this project useful, consider giving the repository a star!
+⭐ If you find this project useful, consider giving the GitHub repository a star!
