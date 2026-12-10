@@ -12,14 +12,42 @@ public class HomePage extends JFrame {
     private final Color WHITE = Color.WHITE;
     private final Color TEXT = new Color(75, 85, 105);
 
+    private final CardLayout cardLayout;
+    private final JPanel cardContainer;
+
     public HomePage() {
 
-        setTitle("Project Locker - Home");
+        setTitle("Project Locker");
         setSize(1200, 800);
         setMinimumSize(new Dimension(1000, 700));
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
-        setLayout(new BorderLayout());
+
+        cardLayout = new CardLayout();
+        cardContainer = new JPanel(cardLayout);
+
+        // HOME PAGE
+        cardContainer.add(createHomePanel(), "HOME");
+
+        // ADMIN LOGIN PAGE
+        AdminLogin loginPanel = new AdminLogin(
+                this,
+                this::showHomePage
+        );
+
+        cardContainer.add(loginPanel, "LOGIN");
+
+        add(cardContainer);
+
+        cardLayout.show(cardContainer, "HOME");
+
+        setVisible(true);
+    }
+
+    // HOME PAGE PANEL
+    private JPanel createHomePanel() {
+
+        JPanel homePanel = new JPanel(new BorderLayout());
 
         // HEADER
         JPanel header = new JPanel(new BorderLayout());
@@ -33,6 +61,7 @@ public class HomePage extends JFrame {
         JPanel navigation = new JPanel(
                 new FlowLayout(FlowLayout.RIGHT, 20, 5)
         );
+
         navigation.setOpaque(false);
 
         JButton homeButton = createNavButton("Home");
@@ -46,30 +75,45 @@ public class HomePage extends JFrame {
         header.add(logo, BorderLayout.WEST);
         header.add(navigation, BorderLayout.EAST);
 
-        add(header, BorderLayout.NORTH);
-
+        homePanel.add(header, BorderLayout.NORTH);
 
         // MAIN CONTENT
         JPanel mainPanel = new JPanel();
-        mainPanel.setLayout(new BoxLayout(mainPanel, BoxLayout.Y_AXIS));
-        mainPanel.setBackground(BACKGROUND);
-        mainPanel.setBorder(new EmptyBorder(30, 40, 25, 40));
 
+        mainPanel.setLayout(
+                new BoxLayout(mainPanel, BoxLayout.Y_AXIS)
+        );
+
+        mainPanel.setBackground(BACKGROUND);
+        mainPanel.setBorder(
+                new EmptyBorder(30, 40, 25, 40)
+        );
 
         // HERO SECTION
         GradientPanel hero = new GradientPanel();
 
         hero.setLayout(new BorderLayout(30, 20));
-        hero.setBorder(new EmptyBorder(55, 55, 55, 55));
+        hero.setBorder(
+                new EmptyBorder(55, 55, 55, 55)
+        );
+
         hero.setPreferredSize(new Dimension(1100, 450));
         hero.setMinimumSize(new Dimension(900, 450));
-        hero.setMaximumSize(new Dimension(Integer.MAX_VALUE, 450));
+        hero.setMaximumSize(
+                new Dimension(Integer.MAX_VALUE, 450)
+        );
 
         JPanel heroText = new JPanel();
-        heroText.setLayout(new BoxLayout(heroText, BoxLayout.Y_AXIS));
+
+        heroText.setLayout(
+                new BoxLayout(heroText, BoxLayout.Y_AXIS)
+        );
+
         heroText.setOpaque(false);
 
-        JLabel welcome = new JLabel("WELCOME TO PROJECT LOCKER");
+        JLabel welcome = new JLabel(
+                "WELCOME TO PROJECT LOCKER"
+        );
 
         welcome.setFont(new Font("Arial", Font.BOLD, 15));
         welcome.setForeground(GOLD);
@@ -88,20 +132,32 @@ public class HomePage extends JFrame {
                         + "</div></html>"
         );
 
-        description.setFont(new Font("Arial", Font.PLAIN, 16));
-        description.setForeground(new Color(225, 230, 240));
+        description.setFont(
+                new Font("Arial", Font.PLAIN, 16)
+        );
+
+        description.setForeground(
+                new Color(225, 230, 240)
+        );
 
         JButton exploreMain = new JButton("Explore Projects");
 
-        exploreMain.setFont(new Font("Arial", Font.BOLD, 15));
+        exploreMain.setFont(
+                new Font("Arial", Font.BOLD, 15)
+        );
+
         exploreMain.setBackground(GOLD);
         exploreMain.setForeground(NAVY);
         exploreMain.setFocusPainted(false);
         exploreMain.setBorderPainted(false);
+
         exploreMain.setPreferredSize(new Dimension(190, 50));
         exploreMain.setMinimumSize(new Dimension(190, 50));
         exploreMain.setMaximumSize(new Dimension(190, 50));
-        exploreMain.setCursor(new Cursor(Cursor.HAND_CURSOR));
+
+        exploreMain.setCursor(
+                new Cursor(Cursor.HAND_CURSOR)
+        );
 
         heroText.add(welcome);
         heroText.add(Box.createVerticalStrut(22));
@@ -113,19 +169,34 @@ public class HomePage extends JFrame {
 
         hero.add(heroText, BorderLayout.CENTER);
 
-
         // HERO RIGHT CARD
         JPanel rightCard = new JPanel();
 
-        rightCard.setLayout(new BoxLayout(rightCard, BoxLayout.Y_AXIS));
-        rightCard.setBackground(new Color(255, 255, 255, 35));
-        rightCard.setBorder(new EmptyBorder(30, 25, 30, 25));
+        rightCard.setLayout(
+                new BoxLayout(rightCard, BoxLayout.Y_AXIS)
+        );
+
+        rightCard.setBackground(
+                new Color(255, 255, 255, 35)
+        );
+
+        rightCard.setBorder(
+                new EmptyBorder(30, 25, 30, 25)
+        );
+
         rightCard.setPreferredSize(new Dimension(250, 230));
 
         JLabel cardIcon = new JLabel("PROJECTS");
-        cardIcon.setFont(new Font("Arial", Font.BOLD, 17));
+
+        cardIcon.setFont(
+                new Font("Arial", Font.BOLD, 17)
+        );
+
         cardIcon.setForeground(GOLD);
-        cardIcon.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        cardIcon.setAlignmentX(
+                Component.CENTER_ALIGNMENT
+        );
 
         JLabel cardTitle = new JLabel(
                 "<html><div style='text-align:center;'>"
@@ -133,9 +204,15 @@ public class HomePage extends JFrame {
                         + "</div></html>"
         );
 
-        cardTitle.setFont(new Font("Arial", Font.BOLD, 23));
+        cardTitle.setFont(
+                new Font("Arial", Font.BOLD, 23)
+        );
+
         cardTitle.setForeground(WHITE);
-        cardTitle.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        cardTitle.setAlignmentX(
+                Component.CENTER_ALIGNMENT
+        );
 
         JLabel cardDescription = new JLabel(
                 "<html><div style='text-align:center;'>"
@@ -144,9 +221,17 @@ public class HomePage extends JFrame {
                         + "</div></html>"
         );
 
-        cardDescription.setFont(new Font("Arial", Font.PLAIN, 14));
-        cardDescription.setForeground(new Color(225, 230, 240));
-        cardDescription.setAlignmentX(Component.CENTER_ALIGNMENT);
+        cardDescription.setFont(
+                new Font("Arial", Font.PLAIN, 14)
+        );
+
+        cardDescription.setForeground(
+                new Color(225, 230, 240)
+        );
+
+        cardDescription.setAlignmentX(
+                Component.CENTER_ALIGNMENT
+        );
 
         rightCard.add(cardIcon);
         rightCard.add(Box.createVerticalStrut(25));
@@ -159,24 +244,28 @@ public class HomePage extends JFrame {
         mainPanel.add(hero);
         mainPanel.add(Box.createVerticalStrut(30));
 
-
         // FEATURES HEADING
         JLabel featuresHeading = new JLabel(
                 "What You Can Do",
                 SwingConstants.CENTER
         );
 
-        featuresHeading.setFont(new Font("Arial", Font.BOLD, 49));
+        featuresHeading.setFont(
+                new Font("Arial", Font.BOLD, 49)
+        );
+
         featuresHeading.setForeground(NAVY);
 
-        featuresHeading.setAlignmentX(Component.CENTER_ALIGNMENT);
+        featuresHeading.setAlignmentX(
+                Component.CENTER_ALIGNMENT
+        );
+
         featuresHeading.setMaximumSize(
-                new Dimension(Integer.MAX_VALUE, 40)
+                new Dimension(Integer.MAX_VALUE, 60)
         );
 
         mainPanel.add(featuresHeading);
         mainPanel.add(Box.createVerticalStrut(20));
-
 
         // FEATURE CARDS
         JPanel featuresPanel = new JPanel(
@@ -184,6 +273,7 @@ public class HomePage extends JFrame {
         );
 
         featuresPanel.setBackground(BACKGROUND);
+
         featuresPanel.setMaximumSize(
                 new Dimension(Integer.MAX_VALUE, 155)
         );
@@ -205,71 +295,82 @@ public class HomePage extends JFrame {
 
         mainPanel.add(featuresPanel);
 
+        // SCROLL PANE
         JScrollPane scrollPane = new JScrollPane(mainPanel);
 
         scrollPane.setBorder(null);
+
         scrollPane.setHorizontalScrollBarPolicy(
                 JScrollPane.HORIZONTAL_SCROLLBAR_NEVER
         );
+
         scrollPane.getVerticalScrollBar().setUnitIncrement(20);
 
-        add(scrollPane, BorderLayout.CENTER);
-
+        homePanel.add(scrollPane, BorderLayout.CENTER);
 
         // FOOTER
         JPanel footer = new JPanel(new BorderLayout());
 
         footer.setBackground(NAVY);
-        footer.setBorder(new EmptyBorder(17, 30, 17, 30));
+
+        footer.setBorder(
+                new EmptyBorder(17, 30, 17, 30)
+        );
 
         JLabel footerText = new JLabel(
                 "PROJECT LOCKER  |  Student Academic Project Repository",
                 SwingConstants.CENTER
         );
 
-        footerText.setFont(new Font("Arial", Font.PLAIN, 13));
+        footerText.setFont(
+                new Font("Arial", Font.PLAIN, 13)
+        );
+
         footerText.setForeground(WHITE);
 
         footer.add(footerText, BorderLayout.CENTER);
 
-        add(footer, BorderLayout.SOUTH);
-
+        homePanel.add(footer, BorderLayout.SOUTH);
 
         // BUTTON FUNCTIONALITY
 
-        homeButton.addActionListener(e ->
-                JOptionPane.showMessageDialog(
-                        this,
-                        "You are already on the Home Page."
-                )
+        homeButton.addActionListener(e -> showHomePage());
+
+        exploreButton.addActionListener(
+                e -> openExploreProjects()
         );
 
-        exploreButton.addActionListener(e -> openExploreProjects());
+        exploreMain.addActionListener(
+                e -> openExploreProjects()
+        );
 
-        exploreMain.addActionListener(e -> openExploreProjects());
+        adminButton.addActionListener(
+                e -> openAdminLogin()
+        );
 
-        adminButton.addActionListener(e -> openAdminDashboard());
-
-
-        setVisible(true);
+        return homePanel;
     }
-
 
     // NAVIGATION BUTTON
     private JButton createNavButton(String text) {
 
         JButton button = new JButton(text);
 
-        button.setFont(new Font("Arial", Font.BOLD, 14));
+        button.setFont(
+                new Font("Arial", Font.BOLD, 14)
+        );
+
         button.setForeground(WHITE);
         button.setBackground(NAVY);
         button.setBorderPainted(false);
         button.setFocusPainted(false);
-        button.setCursor(new Cursor(Cursor.HAND_CURSOR));
+
+        button.setCursor(
+                new Cursor(Cursor.HAND_CURSOR)
+        );
 
         return button;
     }
-
 
     // FEATURE CARD
     private JPanel createFeatureCard(
@@ -277,7 +378,9 @@ public class HomePage extends JFrame {
             String description
     ) {
 
-        JPanel card = new JPanel(new BorderLayout(10, 12));
+        JPanel card = new JPanel(
+                new BorderLayout(10, 12)
+        );
 
         card.setBackground(WHITE);
 
@@ -314,25 +417,23 @@ public class HomePage extends JFrame {
         return card;
     }
 
-
     // EXPLORE PROJECTS
     private void openExploreProjects() {
 
         new SearchAndFilterProjects();
     }
 
+    // OPEN ADMIN LOGIN IN SAME WINDOW
+    private void openAdminLogin() {
 
-    // ADMIN LOGIN
-    private void openAdminDashboard() {
-
-        JOptionPane.showMessageDialog(
-                this,
-                "Admin Login module will be connected here.",
-                "Admin Login",
-                JOptionPane.INFORMATION_MESSAGE
-        );
+        cardLayout.show(cardContainer, "LOGIN");
     }
 
+    // BACK TO HOME
+    public void showHomePage() {
+
+        cardLayout.show(cardContainer, "HOME");
+    }
 
     // GRADIENT BACKGROUND
     class GradientPanel extends JPanel {
@@ -362,7 +463,6 @@ public class HomePage extends JFrame {
             g2.dispose();
         }
     }
-
 
     // MAIN METHOD
     public static void main(String[] args) {

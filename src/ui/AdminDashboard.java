@@ -316,10 +316,7 @@ public class AdminDashboard extends JFrame {
 
             dispose();
 
-            JOptionPane.showMessageDialog(
-                    null,
-                    "You have been logged out successfully."
-            );
+            new HomePage();
         }
     }
 
