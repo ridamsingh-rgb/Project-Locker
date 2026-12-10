@@ -17,8 +17,9 @@ public class ProjectDAO {
 
         String sql = "INSERT INTO projects "
                 + "(project_title, student_name, enrollment_number, "
-                + "department, technology, description, project_file) "
-                + "VALUES (?, ?, ?, ?, ?, ?, ?)";
+                + "department, project_type, academic_year, "
+                + "technology, description, project_file) "
+                + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
         try (Connection con = DBConnection.getConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
@@ -27,9 +28,11 @@ public class ProjectDAO {
             ps.setString(2, project.getStudentName());
             ps.setString(3, project.getEnrollmentNumber());
             ps.setString(4, project.getDepartment());
-            ps.setString(5, project.getTechnology());
-            ps.setString(6, project.getDescription());
-            ps.setString(7, project.getProjectFile());
+            ps.setString(5, project.getProjectType());
+            ps.setString(6, project.getAcademicYear());
+            ps.setString(7, project.getTechnology());
+            ps.setString(8, project.getDescription());
+            ps.setString(9, project.getProjectFile());
 
             return ps.executeUpdate() > 0;
 
@@ -59,6 +62,8 @@ public class ProjectDAO {
                 project.setStudentName(rs.getString("student_name"));
                 project.setEnrollmentNumber(rs.getString("enrollment_number"));
                 project.setDepartment(rs.getString("department"));
+                project.setProjectType(rs.getString("project_type"));
+                project.setAcademicYear(rs.getString("academic_year"));
                 project.setTechnology(rs.getString("technology"));
                 project.setDescription(rs.getString("description"));
                 project.setProjectFile(rs.getString("project_file"));
@@ -73,8 +78,7 @@ public class ProjectDAO {
         return projects;
     }
 
-
-    // Get Project By ID
+    // 3. Get Project By ID
     public Project getProjectById(int projectId) {
 
         String sql = "SELECT * FROM projects WHERE project_id=?";
@@ -95,6 +99,8 @@ public class ProjectDAO {
                     project.setStudentName(rs.getString("student_name"));
                     project.setEnrollmentNumber(rs.getString("enrollment_number"));
                     project.setDepartment(rs.getString("department"));
+                    project.setProjectType(rs.getString("project_type"));
+                    project.setAcademicYear(rs.getString("academic_year"));
                     project.setTechnology(rs.getString("technology"));
                     project.setDescription(rs.getString("description"));
                     project.setProjectFile(rs.getString("project_file"));
@@ -110,12 +116,13 @@ public class ProjectDAO {
         return null;
     }
 
-    // 3. Update Project
+    // 4. Update Project
     public boolean updateProject(Project project) {
 
         String sql = "UPDATE projects SET project_title=?, "
                 + "student_name=?, enrollment_number=?, department=?, "
-                + "technology=?, description=?, project_file=? "
+                + "project_type=?, academic_year=?, technology=?, "
+                + "description=?, project_file=? "
                 + "WHERE project_id=?";
 
         try (Connection con = DBConnection.getConnection();
@@ -125,10 +132,12 @@ public class ProjectDAO {
             ps.setString(2, project.getStudentName());
             ps.setString(3, project.getEnrollmentNumber());
             ps.setString(4, project.getDepartment());
-            ps.setString(5, project.getTechnology());
-            ps.setString(6, project.getDescription());
-            ps.setString(7, project.getProjectFile());
-            ps.setInt(8, project.getProjectId());
+            ps.setString(5, project.getProjectType());
+            ps.setString(6, project.getAcademicYear());
+            ps.setString(7, project.getTechnology());
+            ps.setString(8, project.getDescription());
+            ps.setString(9, project.getProjectFile());
+            ps.setInt(10, project.getProjectId());
 
             return ps.executeUpdate() > 0;
 
@@ -138,7 +147,7 @@ public class ProjectDAO {
         }
     }
 
-    // 4. Delete Project
+    // 5. Delete Project
     public boolean deleteProject(int projectId) {
 
         String sql = "DELETE FROM projects WHERE project_id=?";

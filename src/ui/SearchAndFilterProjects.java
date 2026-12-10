@@ -9,113 +9,69 @@ import model.Project;
 
 public class SearchAndFilterProjects extends JFrame {
 
-    // Database Object
     private ProjectDAO projectDAO = new ProjectDAO();
 
-    // UI Components
     private JTextField searchField;
     private JComboBox<String> departmentBox;
     private JComboBox<String> technologyBox;
+    private JComboBox<String> projectTypeBox;
+    private JComboBox<String> academicYearBox;
+
     private JTable projectTable;
     private DefaultTableModel tableModel;
 
     public SearchAndFilterProjects() {
 
-        // Window Settings
         setTitle("Project Locker - Search Projects");
-        setSize(1100, 700);
+        setSize(1200, 750);
         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
         setLocationRelativeTo(null);
 
         setLayout(new BorderLayout());
+        getContentPane().setBackground(new Color(242, 244, 250));
 
-        getContentPane().setBackground(
-                new Color(242, 244, 250)
-        );
-
-        // =================================
-        // HEADER PANEL
-        // =================================
-
+        // HEADER
         JPanel header = new JPanel(new BorderLayout());
-
         header.setBackground(new Color(30, 35, 75));
-
         header.setBorder(
                 BorderFactory.createEmptyBorder(20, 25, 20, 25)
         );
 
         JLabel heading = new JLabel("PROJECT LOCKER");
-
-        heading.setFont(
-                new Font("Arial", Font.BOLD, 27)
-        );
-
+        heading.setFont(new Font("Arial", Font.BOLD, 27));
         heading.setForeground(Color.WHITE);
 
         JLabel subtitle = new JLabel("Search & Filter Projects");
-
-        subtitle.setFont(
-                new Font("Arial", Font.PLAIN, 15)
-        );
-
+        subtitle.setFont(new Font("Arial", Font.PLAIN, 15));
         subtitle.setForeground(new Color(210, 210, 230));
 
         JPanel titlePanel = new JPanel(new GridLayout(2, 1));
-
         titlePanel.setOpaque(false);
-
         titlePanel.add(heading);
         titlePanel.add(subtitle);
 
         header.add(titlePanel, BorderLayout.WEST);
-
         add(header, BorderLayout.NORTH);
 
-
-        // =================================
-        // MAIN CONTENT PANEL
-        // =================================
-
+        // MAIN CONTENT
         JPanel contentPanel = new JPanel();
-
         contentPanel.setLayout(
                 new BoxLayout(contentPanel, BoxLayout.Y_AXIS)
         );
+        contentPanel.setBackground(new Color(242, 244, 250));
 
-        contentPanel.setBackground(
-                new Color(242, 244, 250)
-        );
-
-
-        // =================================
         // SEARCH PANEL
-        // =================================
-
-        JPanel searchPanel = new JPanel(
-                new BorderLayout(10, 0)
-        );
-
+        JPanel searchPanel = new JPanel(new BorderLayout(10, 0));
         searchPanel.setBackground(Color.WHITE);
-
         searchPanel.setBorder(
                 BorderFactory.createEmptyBorder(20, 25, 20, 25)
         );
-
-        searchPanel.setPreferredSize(
-                new Dimension(1000, 75)
-        );
-
         searchPanel.setMaximumSize(
                 new Dimension(Integer.MAX_VALUE, 75)
         );
 
-        // Search Field
         searchField = new JTextField();
-
-        searchField.setFont(
-                new Font("Arial", Font.PLAIN, 16)
-        );
+        searchField.setFont(new Font("Arial", Font.PLAIN, 16));
 
         searchField.setBorder(
                 BorderFactory.createCompoundBorder(
@@ -126,54 +82,28 @@ public class SearchAndFilterProjects extends JFrame {
                 )
         );
 
-        // Search Button
         JButton searchButton = new JButton("Search");
-
-        searchButton.setFont(
-                new Font("Arial", Font.BOLD, 15)
-        );
-
-        searchButton.setBackground(
-                new Color(30, 35, 75)
-        );
-
-        searchButton.setForeground(Color.WHITE);
-
-        searchButton.setFocusPainted(false);
+        styleButton(searchButton, new Color(30, 35, 75), Color.WHITE);
 
         searchPanel.add(searchField, BorderLayout.CENTER);
-
         searchPanel.add(searchButton, BorderLayout.EAST);
 
         contentPanel.add(searchPanel);
 
-
-        // =================================
         // FILTER PANEL
-        // =================================
-
         JPanel filterPanel = new JPanel(
-                new FlowLayout(FlowLayout.LEFT, 15, 15)
+                new FlowLayout(FlowLayout.LEFT, 12, 15)
         );
 
         filterPanel.setBackground(Color.WHITE);
-
-        filterPanel.setPreferredSize(
-                new Dimension(1100, 70)
-        );
-
         filterPanel.setMaximumSize(
-                new Dimension(Integer.MAX_VALUE, 70)
+                new Dimension(Integer.MAX_VALUE, 130)
         );
 
-        // Department Label
+        // DEPARTMENT
         JLabel departmentLabel = new JLabel("Department:");
+        departmentLabel.setFont(new Font("Arial", Font.BOLD, 13));
 
-        departmentLabel.setFont(
-                new Font("Arial", Font.BOLD, 14)
-        );
-
-        // Department Dropdown
         String[] departments = {
                 "All Departments",
                 "Computer Science",
@@ -184,18 +114,10 @@ public class SearchAndFilterProjects extends JFrame {
 
         departmentBox = new JComboBox<>(departments);
 
-        departmentBox.setPreferredSize(
-                new Dimension(200, 35)
-        );
-
-        // Technology Label
+        // TECHNOLOGY
         JLabel technologyLabel = new JLabel("Technology:");
+        technologyLabel.setFont(new Font("Arial", Font.BOLD, 13));
 
-        technologyLabel.setFont(
-                new Font("Arial", Font.BOLD, 14)
-        );
-
-        // Technology Dropdown
         String[] technologies = {
                 "All Technologies",
                 "Java",
@@ -209,43 +131,59 @@ public class SearchAndFilterProjects extends JFrame {
 
         technologyBox = new JComboBox<>(technologies);
 
-        technologyBox.setPreferredSize(
-                new Dimension(200, 35)
-        );
+        // PROJECT TYPE
+        JLabel projectTypeLabel = new JLabel("Project Type:");
+        projectTypeLabel.setFont(new Font("Arial", Font.BOLD, 13));
 
-        // Reset Button
+        String[] projectTypes = {
+                "All Project Types",
+                "Minor Project",
+                "Major Project"
+        };
+
+        projectTypeBox = new JComboBox<>(projectTypes);
+
+        // ACADEMIC YEAR
+        JLabel academicYearLabel = new JLabel("Academic Year:");
+        academicYearLabel.setFont(new Font("Arial", Font.BOLD, 13));
+
+        String[] academicYears = {
+                "All Academic Years",
+                "2024-25",
+                "2025-26",
+                "2026-27",
+                "2027-28"
+        };
+
+        academicYearBox = new JComboBox<>(academicYears);
+
         JButton resetButton = new JButton("Reset Filters");
-
-        resetButton.setFont(
-                new Font("Arial", Font.BOLD, 13)
-        );
-
-        resetButton.setBackground(
-                new Color(210, 210, 220)
-        );
-
-        resetButton.setForeground(Color.BLACK);
-
-        resetButton.setFocusPainted(false);
+        styleButton(resetButton, new Color(210, 210, 220), Color.BLACK);
 
         filterPanel.add(departmentLabel);
         filterPanel.add(departmentBox);
+
         filterPanel.add(technologyLabel);
         filterPanel.add(technologyBox);
+
+        filterPanel.add(projectTypeLabel);
+        filterPanel.add(projectTypeBox);
+
+        filterPanel.add(academicYearLabel);
+        filterPanel.add(academicYearBox);
+
         filterPanel.add(resetButton);
 
         contentPanel.add(filterPanel);
 
-
-        // =================================
-        // PROJECTS TABLE
-        // =================================
-
+        // PROJECT TABLE
         String[] columns = {
                 "Project ID",
                 "Project Title",
                 "Student Name",
                 "Department",
+                "Project Type",
+                "Academic Year",
                 "Technology"
         };
 
@@ -258,11 +196,7 @@ public class SearchAndFilterProjects extends JFrame {
         };
 
         projectTable = new JTable(tableModel);
-
-        projectTable.setFont(
-                new Font("Arial", Font.PLAIN, 14)
-        );
-
+        projectTable.setFont(new Font("Arial", Font.PLAIN, 13));
         projectTable.setRowHeight(35);
 
         projectTable.setSelectionBackground(
@@ -272,97 +206,72 @@ public class SearchAndFilterProjects extends JFrame {
         projectTable.setSelectionForeground(Color.BLACK);
 
         projectTable.getTableHeader().setFont(
-                new Font("Arial", Font.BOLD, 14)
+                new Font("Arial", Font.BOLD, 13)
         );
 
         projectTable.getTableHeader().setBackground(
                 new Color(30, 35, 75)
         );
 
-        projectTable.getTableHeader().setForeground(
-                Color.WHITE
-        );
-
+        projectTable.getTableHeader().setForeground(Color.WHITE);
         projectTable.getTableHeader().setReorderingAllowed(false);
 
-        // Table Scroll Pane
         JScrollPane scrollPane = new JScrollPane(projectTable);
-
         scrollPane.setBorder(
                 BorderFactory.createEmptyBorder(10, 20, 20, 20)
         );
 
         contentPanel.add(scrollPane);
 
-        // View Details Button Panel
-
+        // BUTTON PANEL
         JPanel buttonPanel = new JPanel(
                 new FlowLayout(FlowLayout.RIGHT, 20, 10)
         );
 
         buttonPanel.setBackground(new Color(242, 244, 250));
 
-// View Details Button
         JButton viewDetailsButton = new JButton("View Details");
 
-        viewDetailsButton.setFont(
-                new Font("Arial", Font.BOLD, 14)
-        );
-
-        viewDetailsButton.setBackground(
-                new Color(30, 35, 75)
-        );
-
-        viewDetailsButton.setForeground(Color.WHITE);
-
-        viewDetailsButton.setFocusPainted(false);
+        styleButton(viewDetailsButton, new Color(30, 35, 75), Color.WHITE);
 
         viewDetailsButton.setPreferredSize(
                 new Dimension(150, 40)
         );
 
         buttonPanel.add(viewDetailsButton);
-
         contentPanel.add(buttonPanel);
 
         add(contentPanel, BorderLayout.CENTER);
 
-
-        // =================================
-        // LOAD ALL PROJECTS
-        // =================================
-
+        // LOAD PROJECTS
         loadProjects();
 
-
-        // =================================
-        // SEARCH BUTTON FUNCTIONALITY
-        // =================================
-
+        // SEARCH
         searchButton.addActionListener(e -> searchProjects());
 
-        // Enter Key Search
-        searchField.addActionListener(e -> searchButton.doClick());
+        searchField.addActionListener(
+                e -> searchButton.doClick()
+        );
 
+        // FILTER CHANGE
+        departmentBox.addActionListener(e -> searchProjects());
+        technologyBox.addActionListener(e -> searchProjects());
+        projectTypeBox.addActionListener(e -> searchProjects());
+        academicYearBox.addActionListener(e -> searchProjects());
 
-        // =================================
-        // RESET BUTTON FUNCTIONALITY
-        // =================================
-
+        // RESET
         resetButton.addActionListener(e -> {
 
             searchField.setText("");
-
             departmentBox.setSelectedIndex(0);
-
             technologyBox.setSelectedIndex(0);
+            projectTypeBox.setSelectedIndex(0);
+            academicYearBox.setSelectedIndex(0);
 
             loadProjects();
         });
 
-
-        // View Details Functionality
-
+        // VIEW DETAILS
         viewDetailsButton.addActionListener(e -> {
 
             int selectedRow = projectTable.getSelectedRow();
@@ -386,37 +295,47 @@ public class SearchAndFilterProjects extends JFrame {
             new ProjectDetails(projectId);
         });
 
-
-        // Show Window
         setVisible(true);
     }
 
+    // BUTTON STYLE
+    private void styleButton(
+            JButton button,
+            Color background,
+            Color foreground
+    ) {
 
-    // =================================
-    // LOAD PROJECTS FROM DATABASE
-    // =================================
+        button.setFont(new Font("Arial", Font.BOLD, 13));
+        button.setBackground(background);
+        button.setForeground(foreground);
+        button.setFocusPainted(false);
+    }
 
+    // ADD PROJECT TO TABLE
+    private void addProjectRow(Project project) {
+
+        tableModel.addRow(new Object[]{
+                project.getProjectId(),
+                project.getProjectTitle(),
+                project.getStudentName(),
+                project.getDepartment(),
+                project.getProjectType(),
+                project.getAcademicYear(),
+                project.getTechnology()
+        });
+    }
+
+    // LOAD ALL PROJECTS
     private void loadProjects() {
 
         tableModel.setRowCount(0);
 
         for (Project project : projectDAO.getAllProjects()) {
-
-            tableModel.addRow(new Object[]{
-                    project.getProjectId(),
-                    project.getProjectTitle(),
-                    project.getStudentName(),
-                    project.getDepartment(),
-                    project.getTechnology()
-            });
+            addProjectRow(project);
         }
     }
 
-
-    // =================================
-    // SEARCH AND FILTER PROJECTS
-    // =================================
-
+    // SEARCH AND FILTER
     private void searchProjects() {
 
         String keyword = searchField.getText()
@@ -429,18 +348,20 @@ public class SearchAndFilterProjects extends JFrame {
         String selectedTechnology =
                 technologyBox.getSelectedItem().toString();
 
+        String selectedProjectType =
+                projectTypeBox.getSelectedItem().toString();
+
+        String selectedAcademicYear =
+                academicYearBox.getSelectedItem().toString();
+
         tableModel.setRowCount(0);
 
         for (Project project : projectDAO.getAllProjects()) {
-
-            // Search by Title, Student Name, Enrollment Number
 
             boolean matchesSearch =
                     containsIgnoreCase(project.getProjectTitle(), keyword)
                             || containsIgnoreCase(project.getStudentName(), keyword)
                             || containsIgnoreCase(project.getEnrollmentNumber(), keyword);
-
-            // Department Filter
 
             boolean matchesDepartment =
                     selectedDepartment.equals("All Departments")
@@ -449,8 +370,6 @@ public class SearchAndFilterProjects extends JFrame {
                             selectedDepartment
                     );
 
-            // Technology Filter
-
             boolean matchesTechnology =
                     selectedTechnology.equals("All Technologies")
                             || equalsIgnoreCase(
@@ -458,48 +377,55 @@ public class SearchAndFilterProjects extends JFrame {
                             selectedTechnology
                     );
 
-            // Display Matching Projects
+            boolean matchesProjectType =
+                    selectedProjectType.equals("All Project Types")
+                            || equalsIgnoreCase(
+                            project.getProjectType(),
+                            selectedProjectType
+                    );
 
-            if (matchesSearch && matchesDepartment && matchesTechnology) {
+            boolean matchesAcademicYear =
+                    selectedAcademicYear.equals("All Academic Years")
+                            || equalsIgnoreCase(
+                            project.getAcademicYear(),
+                            selectedAcademicYear
+                    );
 
-                tableModel.addRow(new Object[]{
-                        project.getProjectId(),
-                        project.getProjectTitle(),
-                        project.getStudentName(),
-                        project.getDepartment(),
-                        project.getTechnology()
-                });
+            if (matchesSearch
+                    && matchesDepartment
+                    && matchesTechnology
+                    && matchesProjectType
+                    && matchesAcademicYear) {
+
+                addProjectRow(project);
             }
         }
     }
 
+    // NULL SAFE SEARCH
+    private boolean containsIgnoreCase(
+            String value,
+            String keyword
+    ) {
 
-    // =================================
-    // NULL SAFE SEARCH HELPER
-    // =================================
-
-    private boolean containsIgnoreCase(String value, String keyword) {
-
-        return value != null &&
-                value.toLowerCase().contains(keyword);
+        return value != null
+                && value.toLowerCase().contains(keyword);
     }
 
+    private boolean equalsIgnoreCase(
+            String value,
+            String selectedValue
+    ) {
 
-    private boolean equalsIgnoreCase(String value, String selectedValue) {
-
-        return value != null &&
-                value.equalsIgnoreCase(selectedValue);
+        return value != null
+                && value.equalsIgnoreCase(selectedValue);
     }
 
-
-    // =================================
     // MAIN METHOD
-    // =================================
-
     public static void main(String[] args) {
 
-        SwingUtilities.invokeLater(() -> {
-            new SearchAndFilterProjects();
-        });
+        SwingUtilities.invokeLater(
+                SearchAndFilterProjects::new
+        );
     }
 }

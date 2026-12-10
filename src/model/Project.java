@@ -7,6 +7,8 @@ public class Project {
     private String studentName;
     private String enrollmentNumber;
     private String department;
+    private String projectType;
+    private String academicYear;
     private String technology;
     private String description;
     private String projectFile;
@@ -15,7 +17,7 @@ public class Project {
     public Project() {
     }
 
-    // Parameterized Constructor
+    // Old Constructor (kept for compatibility)
     public Project(String projectTitle, String studentName,
                    String enrollmentNumber, String department,
                    String technology, String description,
@@ -30,7 +32,23 @@ public class Project {
         this.projectFile = projectFile;
     }
 
-    // Getters and Setters
+    // New Constructor
+    public Project(String projectTitle, String studentName,
+                   String enrollmentNumber, String department,
+                   String projectType, String academicYear,
+                   String technology, String description,
+                   String projectFile) {
+
+        this.projectTitle = projectTitle;
+        this.studentName = studentName;
+        this.enrollmentNumber = enrollmentNumber;
+        this.department = department;
+        this.projectType = projectType;
+        this.academicYear = academicYear;
+        this.technology = technology;
+        this.description = description;
+        this.projectFile = projectFile;
+    }
 
     public int getProjectId() {
         return projectId;
@@ -70,6 +88,22 @@ public class Project {
 
     public void setDepartment(String department) {
         this.department = department;
+    }
+
+    public String getProjectType() {
+        return projectType;
+    }
+
+    public void setProjectType(String projectType) {
+        this.projectType = projectType;
+    }
+
+    public String getAcademicYear() {
+        return academicYear;
+    }
+
+    public void setAcademicYear(String academicYear) {
+        this.academicYear = academicYear;
     }
 
     public String getTechnology() {

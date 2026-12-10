@@ -26,6 +26,8 @@ public class ProjectDetails extends JFrame {
     private JLabel studentValue;
     private JLabel enrollmentValue;
     private JLabel departmentValue;
+    private JLabel projectTypeValue;
+    private JLabel academicYearValue;
     private JLabel technologyValue;
 
     private JTextArea descriptionArea;
@@ -38,7 +40,7 @@ public class ProjectDetails extends JFrame {
     public ProjectDetails(int projectId) {
 
         setTitle("Project Locker - Project Details");
-        setSize(1000, 800);
+        setSize(1000, 850);
         setMinimumSize(new Dimension(850, 650));
         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
         setLocationRelativeTo(null);
@@ -63,33 +65,17 @@ public class ProjectDetails extends JFrame {
         JPanel header = new JPanel(new BorderLayout());
 
         header.setBackground(new Color(30, 35, 75));
-
-        header.setBorder(
-                new EmptyBorder(20, 25, 20, 25)
-        );
+        header.setBorder(new EmptyBorder(20, 25, 20, 25));
 
         JLabel heading = new JLabel("PROJECT LOCKER");
-
-        heading.setFont(
-                new Font("Arial", Font.BOLD, 27)
-        );
-
+        heading.setFont(new Font("Arial", Font.BOLD, 27));
         heading.setForeground(Color.WHITE);
 
         JLabel subtitle = new JLabel("Project Details");
+        subtitle.setFont(new Font("Arial", Font.PLAIN, 15));
+        subtitle.setForeground(new Color(210, 210, 230));
 
-        subtitle.setFont(
-                new Font("Arial", Font.PLAIN, 15)
-        );
-
-        subtitle.setForeground(
-                new Color(210, 210, 230)
-        );
-
-        JPanel titlePanel = new JPanel(
-                new GridLayout(2, 1)
-        );
-
+        JPanel titlePanel = new JPanel(new GridLayout(2, 1));
         titlePanel.setOpaque(false);
 
         titlePanel.add(heading);
@@ -100,22 +86,16 @@ public class ProjectDetails extends JFrame {
         add(header, BorderLayout.NORTH);
 
         // MAIN PANEL
-        JPanel mainPanel = new JPanel(
-                new BorderLayout(15, 15)
-        );
+        JPanel mainPanel = new JPanel(new BorderLayout(15, 15));
 
-        mainPanel.setBackground(
-                new Color(242, 244, 250)
-        );
+        mainPanel.setBackground(new Color(242, 244, 250));
 
         mainPanel.setBorder(
                 new EmptyBorder(20, 25, 20, 25)
         );
 
         // DETAILS PANEL
-        JPanel detailsPanel = new JPanel(
-                new GridBagLayout()
-        );
+        JPanel detailsPanel = new JPanel(new GridBagLayout());
 
         detailsPanel.setBackground(Color.WHITE);
 
@@ -130,7 +110,7 @@ public class ProjectDetails extends JFrame {
 
         GridBagConstraints gbc = new GridBagConstraints();
 
-        gbc.insets = new Insets(9, 10, 9, 10);
+        gbc.insets = new Insets(8, 10, 8, 10);
         gbc.fill = GridBagConstraints.HORIZONTAL;
         gbc.anchor = GridBagConstraints.WEST;
 
@@ -141,15 +121,29 @@ public class ProjectDetails extends JFrame {
 
         studentValue = addDetail(detailsPanel, gbc, 2, "Student Name:");
 
-        enrollmentValue = addDetail(detailsPanel, gbc, 3, "Enrollment Number:");
+        enrollmentValue = addDetail(
+                detailsPanel, gbc, 3, "Enrollment Number:"
+        );
 
-        departmentValue = addDetail(detailsPanel, gbc, 4, "Department:");
+        departmentValue = addDetail(
+                detailsPanel, gbc, 4, "Department:"
+        );
 
-        technologyValue = addDetail(detailsPanel, gbc, 5, "Technology:");
+        projectTypeValue = addDetail(
+                detailsPanel, gbc, 5, "Project Type:"
+        );
+
+        academicYearValue = addDetail(
+                detailsPanel, gbc, 6, "Academic Year:"
+        );
+
+        technologyValue = addDetail(
+                detailsPanel, gbc, 7, "Technology:"
+        );
 
         // DESCRIPTION LABEL
         gbc.gridx = 0;
-        gbc.gridy = 6;
+        gbc.gridy = 8;
         gbc.gridwidth = 2;
 
         JLabel descriptionLabel = new JLabel(
@@ -163,7 +157,7 @@ public class ProjectDetails extends JFrame {
         detailsPanel.add(descriptionLabel, gbc);
 
         // DESCRIPTION AREA
-        gbc.gridy = 7;
+        gbc.gridy = 9;
 
         descriptionArea = new JTextArea(3, 30);
 
@@ -189,7 +183,7 @@ public class ProjectDetails extends JFrame {
         detailsPanel.add(descriptionScroll, gbc);
 
         // PROJECT FILES HEADING
-        gbc.gridy = 8;
+        gbc.gridy = 10;
 
         JLabel filesHeading = new JLabel("PROJECT FILES");
 
@@ -204,7 +198,7 @@ public class ProjectDetails extends JFrame {
         detailsPanel.add(filesHeading, gbc);
 
         // OPEN FOLDER BUTTON
-        gbc.gridy = 9;
+        gbc.gridy = 11;
 
         openFolderButton = new JButton("Open Project Folder");
 
@@ -221,7 +215,6 @@ public class ProjectDetails extends JFrame {
         );
 
         openFolderButton.setFocusPainted(false);
-
         openFolderButton.setEnabled(false);
 
         openFolderButton.addActionListener(
@@ -231,7 +224,7 @@ public class ProjectDetails extends JFrame {
         detailsPanel.add(openFolderButton, gbc);
 
         // FILE TREE
-        gbc.gridy = 10;
+        gbc.gridy = 12;
         gbc.weighty = 1;
         gbc.fill = GridBagConstraints.BOTH;
 
@@ -245,12 +238,10 @@ public class ProjectDetails extends JFrame {
         );
 
         fileTree.setRowHeight(25);
-
         fileTree.setRootVisible(true);
-
         fileTree.setShowsRootHandles(true);
 
-        // DISPLAY ONLY FILE AND FOLDER NAMES
+        // DISPLAY FILE AND FOLDER NAMES
         fileTree.setCellRenderer(new DefaultTreeCellRenderer() {
 
             @Override
@@ -292,43 +283,41 @@ public class ProjectDetails extends JFrame {
         });
 
         // DOUBLE CLICK TO OPEN FILE
-        fileTree.addMouseListener(
-                new MouseAdapter() {
+        fileTree.addMouseListener(new MouseAdapter() {
 
-                    @Override
-                    public void mouseClicked(MouseEvent e) {
+            @Override
+            public void mouseClicked(MouseEvent e) {
 
-                        if (e.getClickCount() == 2) {
+                if (e.getClickCount() == 2) {
 
-                            TreePath path =
-                                    fileTree.getPathForLocation(
-                                            e.getX(),
-                                            e.getY()
-                                    );
+                    TreePath path =
+                            fileTree.getPathForLocation(
+                                    e.getX(),
+                                    e.getY()
+                            );
 
-                            if (path == null) {
-                                return;
-                            }
+                    if (path == null) {
+                        return;
+                    }
 
-                            DefaultMutableTreeNode node =
-                                    (DefaultMutableTreeNode)
-                                            path.getLastPathComponent();
+                    DefaultMutableTreeNode node =
+                            (DefaultMutableTreeNode)
+                                    path.getLastPathComponent();
 
-                            Object value = node.getUserObject();
+                    Object value = node.getUserObject();
 
-                            if (value instanceof File) {
+                    if (value instanceof File) {
 
-                                File file = (File) value;
+                        File file = (File) value;
 
-                                if (file.isFile()) {
+                        if (file.isFile()) {
 
-                                    openFile(file);
-                                }
-                            }
+                            openFile(file);
                         }
                     }
                 }
-        );
+            }
+        });
 
         JScrollPane treeScroll = new JScrollPane(fileTree);
 
@@ -360,7 +349,6 @@ public class ProjectDetails extends JFrame {
         );
 
         backButton.setForeground(Color.WHITE);
-
         backButton.setFocusPainted(false);
 
         backButton.setPreferredSize(
@@ -455,6 +443,14 @@ public class ProjectDetails extends JFrame {
                 getSafeValue(project.getDepartment())
         );
 
+        projectTypeValue.setText(
+                getSafeValue(project.getProjectType())
+        );
+
+        academicYearValue.setText(
+                getSafeValue(project.getAcademicYear())
+        );
+
         technologyValue.setText(
                 getSafeValue(project.getTechnology())
         );
@@ -476,7 +472,7 @@ public class ProjectDetails extends JFrame {
 
                 DefaultMutableTreeNode root =
                         new DefaultMutableTreeNode(
-                                projectFolder.getName()
+                                projectFolder
                         );
 
                 if (projectFolder.isDirectory()) {

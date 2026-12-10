@@ -10,24 +10,20 @@ import model.Project;
 
 public class ManageProjects extends JFrame {
 
-    // Input Fields
     private JTextField[] fields = new JTextField[5];
     private JTextArea descriptionArea;
 
-    // Database
+    private JComboBox<String> projectTypeCombo;
+    private JComboBox<String> academicYearCombo;
+
     private ProjectDAO projectDAO = new ProjectDAO();
 
-    // Table
     private DefaultTableModel tableModel;
     private JTable projectTable;
 
-    // Selected Project ID
     private int selectedProjectId = -1;
-
-    // Search Result Label
     private JLabel resultLabel;
 
-    // Colour Theme
     Color navy = new Color(30, 35, 75);
     Color purple = new Color(105, 75, 190);
     Color background = new Color(242, 244, 250);
@@ -38,7 +34,7 @@ public class ManageProjects extends JFrame {
     public ManageProjects() {
 
         setTitle("Project Locker - Manage Projects");
-        setSize(1150, 700);
+        setSize(1250, 750);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
 
@@ -80,7 +76,7 @@ public class ManageProjects extends JFrame {
         ));
 
         GridBagConstraints gbc = new GridBagConstraints();
-        gbc.insets = new Insets(8, 10, 8, 10);
+        gbc.insets = new Insets(6, 8, 6, 8);
         gbc.fill = GridBagConstraints.HORIZONTAL;
 
         String[] labels = {
@@ -88,6 +84,8 @@ public class ManageProjects extends JFrame {
                 "Student Name",
                 "Enrollment Number",
                 "Department",
+                "Project Type",
+                "Academic Year",
                 "Technology",
                 "Description"
         };
@@ -98,22 +96,51 @@ public class ManageProjects extends JFrame {
 
             gbc.gridx = 0;
             gbc.gridy = i;
-            gbc.weightx = 0.3;
+            gbc.weightx = 0.35;
 
             JLabel label = new JLabel(labels[i]);
-            label.setFont(new Font("Arial", Font.BOLD, 13));
+            label.setFont(new Font("Arial", Font.BOLD, 12));
             label.setForeground(navy);
 
             formPanel.add(label, gbc);
 
             gbc.gridx = 1;
-            gbc.weightx = 0.7;
+            gbc.weightx = 0.65;
 
-            if (i < 5) {
+            if (i < 4) {
 
                 fields[i] = new JTextField(15);
-                fields[i].setPreferredSize(new Dimension(180, 32));
+                fields[i].setPreferredSize(new Dimension(180, 30));
                 formPanel.add(fields[i], gbc);
+
+            } else if (i == 4) {
+
+                projectTypeCombo = new JComboBox<>(
+                        new String[]{"Minor Project", "Major Project"}
+                );
+
+                projectTypeCombo.setPreferredSize(new Dimension(180, 30));
+                formPanel.add(projectTypeCombo, gbc);
+
+            } else if (i == 5) {
+
+                academicYearCombo = new JComboBox<>(
+                        new String[]{
+                                "2024-25",
+                                "2025-26",
+                                "2026-27",
+                                "2027-28"
+                        }
+                );
+
+                academicYearCombo.setPreferredSize(new Dimension(180, 30));
+                formPanel.add(academicYearCombo, gbc);
+
+            } else if (i == 6) {
+
+                fields[4] = new JTextField(15);
+                fields[4].setPreferredSize(new Dimension(180, 30));
+                formPanel.add(fields[4], gbc);
 
             } else {
 
@@ -131,39 +158,18 @@ public class ManageProjects extends JFrame {
         // BUTTON PANEL
         JPanel buttonPanel = new JPanel(new GridLayout(2, 2, 10, 10));
         buttonPanel.setBackground(Color.WHITE);
-        buttonPanel.setBorder(new EmptyBorder(15, 5, 5, 5));
+        buttonPanel.setBorder(new EmptyBorder(12, 5, 5, 5));
 
         // ADD PROJECT
         JButton addButton = createButton("Add Project", green);
 
         addButton.addActionListener(e -> {
 
-            String title = fields[0].getText().trim();
-            String student = fields[1].getText().trim();
-            String enrollment = fields[2].getText().trim();
-            String department = fields[3].getText().trim();
-            String technology = fields[4].getText().trim();
-            String description = descriptionArea.getText().trim();
-
-            if (title.isEmpty() || student.isEmpty()) {
-
-                JOptionPane.showMessageDialog(
-                        this,
-                        "Project Title and Student Name are required!"
-                );
-
+            if (!validateForm()) {
                 return;
             }
 
-            Project project = new Project(
-                    title,
-                    student,
-                    enrollment,
-                    department,
-                    technology,
-                    description,
-                    ""
-            );
+            Project project = createProjectFromForm();
 
             boolean success = projectDAO.addProject(project);
 
@@ -201,33 +207,11 @@ public class ManageProjects extends JFrame {
                 return;
             }
 
-            String title = fields[0].getText().trim();
-            String student = fields[1].getText().trim();
-            String enrollment = fields[2].getText().trim();
-            String department = fields[3].getText().trim();
-            String technology = fields[4].getText().trim();
-            String description = descriptionArea.getText().trim();
-
-            if (title.isEmpty() || student.isEmpty()) {
-
-                JOptionPane.showMessageDialog(
-                        this,
-                        "Project Title and Student Name are required!"
-                );
-
+            if (!validateForm()) {
                 return;
             }
 
-            Project project = new Project(
-                    title,
-                    student,
-                    enrollment,
-                    department,
-                    technology,
-                    description,
-                    ""
-            );
-
+            Project project = createProjectFromForm();
             project.setProjectId(selectedProjectId);
 
             boolean success = projectDAO.updateProject(project);
@@ -300,7 +284,6 @@ public class ManageProjects extends JFrame {
 
         // CLEAR FORM
         JButton clearButton = createButton("Clear Form", purple);
-
         clearButton.addActionListener(e -> clearForm());
 
         buttonPanel.add(addButton);
@@ -310,31 +293,36 @@ public class ManageProjects extends JFrame {
 
         JPanel leftPanel = new JPanel(new BorderLayout(10, 10));
         leftPanel.setBackground(background);
+        leftPanel.setPreferredSize(new Dimension(380, 0));
+
         leftPanel.add(formPanel, BorderLayout.CENTER);
         leftPanel.add(buttonPanel, BorderLayout.SOUTH);
 
         // TABLE PANEL
         JPanel tablePanel = new JPanel(new BorderLayout(5, 10));
+        tablePanel.setBackground(Color.WHITE);
+
+        tablePanel.setBorder(BorderFactory.createTitledBorder(
+                BorderFactory.createLineBorder(purple, 2),
+                "All Projects"
+        ));
 
         // SEARCH PANEL
         JPanel searchPanel = new JPanel(new BorderLayout(12, 5));
         searchPanel.setBackground(Color.WHITE);
         searchPanel.setBorder(new EmptyBorder(12, 15, 12, 15));
 
-        // SEARCH LABEL
         JLabel searchLabel = new JLabel("Search Projects");
         searchLabel.setFont(new Font("Arial", Font.BOLD, 14));
         searchLabel.setForeground(navy);
 
-        // RESULT LABEL
         resultLabel = new JLabel("Total Projects: 0");
         resultLabel.setFont(new Font("Arial", Font.BOLD, 13));
         resultLabel.setForeground(navy);
 
-        // SEARCH FIELD
         JTextField searchField = new JTextField();
         searchField.setFont(new Font("Arial", Font.PLAIN, 14));
-        searchField.setPreferredSize(new Dimension(250, 40));
+        searchField.setPreferredSize(new Dimension(200, 40));
 
         searchField.setBorder(
                 BorderFactory.createCompoundBorder(
@@ -345,16 +333,15 @@ public class ManageProjects extends JFrame {
                 )
         );
 
-        // SEARCH BUTTON
         JButton searchButton = createButton("Search", blue);
-        // Search using Enter key
-        searchField.addActionListener(e -> searchButton.doClick());
         JButton showAllButton = createButton("Show All", purple);
 
-        searchButton.setPreferredSize(new Dimension(110, 40));
-        showAllButton.setPreferredSize(new Dimension(110, 40));
+        searchButton.setPreferredSize(new Dimension(100, 38));
+        showAllButton.setPreferredSize(new Dimension(100, 38));
 
-        // SEARCH BUTTON ACTION
+        searchField.addActionListener(e -> searchButton.doClick());
+
+        // SEARCH ACTION
         searchButton.addActionListener(e -> {
 
             String keyword = searchField.getText()
@@ -364,35 +351,27 @@ public class ManageProjects extends JFrame {
 
             for (Project project : projectDAO.getAllProjects()) {
 
-                if (project.getProjectTitle().toLowerCase().contains(keyword)
-                        || project.getStudentName().toLowerCase().contains(keyword)
-                        || (project.getEnrollmentNumber() != null
-                        && project.getEnrollmentNumber()
-                        .toLowerCase().contains(keyword))) {
+                if (
+                        safe(project.getProjectTitle()).toLowerCase().contains(keyword)
+                                || safe(project.getStudentName()).toLowerCase().contains(keyword)
+                                || safe(project.getEnrollmentNumber()).toLowerCase().contains(keyword)
+                                || safe(project.getProjectType()).toLowerCase().contains(keyword)
+                                || safe(project.getAcademicYear()).toLowerCase().contains(keyword)
+                                || safe(project.getDepartment()).toLowerCase().contains(keyword)
+                                || safe(project.getTechnology()).toLowerCase().contains(keyword)
+                ) {
 
-                    tableModel.addRow(new Object[]{
-                            project.getProjectId(),
-                            project.getProjectTitle(),
-                            project.getStudentName(),
-                            project.getEnrollmentNumber(),
-                            project.getDepartment(),
-                            project.getTechnology()
-                    });
+                    addProjectToTable(project);
                 }
             }
 
             int count = tableModel.getRowCount();
 
             if (keyword.isEmpty()) {
-
                 resultLabel.setText("Total Projects: " + count);
-
             } else if (count == 0) {
-
                 resultLabel.setText("No results found!");
-
             } else {
-
                 resultLabel.setText("Search Results: " + count);
             }
 
@@ -401,7 +380,7 @@ public class ManageProjects extends JFrame {
             clearForm();
         });
 
-        // SHOW ALL BUTTON ACTION
+        // SHOW ALL ACTION
         showAllButton.addActionListener(e -> {
 
             searchField.setText("");
@@ -409,41 +388,33 @@ public class ManageProjects extends JFrame {
             clearForm();
         });
 
-        // SEARCH BUTTON PANEL
         JPanel searchButtons = new JPanel(
-                new FlowLayout(FlowLayout.LEFT, 10, 0)
+                new FlowLayout(FlowLayout.LEFT, 8, 0)
         );
 
         searchButtons.setBackground(Color.WHITE);
         searchButtons.add(searchButton);
         searchButtons.add(showAllButton);
 
-        // LEFT SEARCH AREA
         JPanel searchLeft = new JPanel(new BorderLayout(12, 0));
         searchLeft.setBackground(Color.WHITE);
 
         searchLeft.add(searchLabel, BorderLayout.WEST);
         searchLeft.add(searchField, BorderLayout.CENTER);
 
-        // ADD SEARCH COMPONENTS
         searchPanel.add(searchLeft, BorderLayout.CENTER);
         searchPanel.add(searchButtons, BorderLayout.EAST);
         searchPanel.add(resultLabel, BorderLayout.SOUTH);
 
         // TABLE DESIGN
-        tablePanel.setBackground(Color.WHITE);
-
-        tablePanel.setBorder(BorderFactory.createTitledBorder(
-                BorderFactory.createLineBorder(purple, 2),
-                "All Projects"
-        ));
-
         String[] columns = {
                 "ID",
                 "Project Title",
                 "Student Name",
                 "Enrollment No.",
                 "Department",
+                "Project Type",
+                "Academic Year",
                 "Technology"
         };
 
@@ -456,47 +427,53 @@ public class ManageProjects extends JFrame {
         };
 
         projectTable = new JTable(tableModel);
-
         projectTable.setRowHeight(30);
-        // Table Column Width
-        projectTable.getColumnModel().getColumn(0).setPreferredWidth(40);
-        projectTable.getColumnModel().getColumn(1).setPreferredWidth(180);
-        projectTable.getColumnModel().getColumn(2).setPreferredWidth(140);
-        projectTable.getColumnModel().getColumn(3).setPreferredWidth(120);
-        projectTable.getColumnModel().getColumn(4).setPreferredWidth(110);
-        projectTable.getColumnModel().getColumn(5).setPreferredWidth(110);
 
         projectTable.setFont(new Font("Arial", Font.PLAIN, 12));
         projectTable.setSelectionBackground(new Color(210, 200, 245));
         projectTable.setGridColor(new Color(220, 220, 230));
 
-        // Alternating Row Colors
-        projectTable.setDefaultRenderer(Object.class, new javax.swing.table.DefaultTableCellRenderer() {
+        projectTable.setAutoResizeMode(JTable.AUTO_RESIZE_OFF);
 
-            @Override
-            public Component getTableCellRendererComponent(
-                    JTable table,
-                    Object value,
-                    boolean isSelected,
-                    boolean hasFocus,
-                    int row,
-                    int column) {
+        int[] widths = {45, 160, 130, 120, 100, 110, 100, 110};
 
-                Component component = super.getTableCellRendererComponent(
-                        table, value, isSelected, hasFocus, row, column
-                );
+        for (int i = 0; i < widths.length; i++) {
+            projectTable.getColumnModel()
+                    .getColumn(i).setPreferredWidth(widths[i]);
+        }
 
-                if (isSelected) {
-                    component.setBackground(new Color(210, 200, 245));
-                } else if (row % 2 == 0) {
-                    component.setBackground(Color.WHITE);
-                } else {
-                    component.setBackground(new Color(245, 245, 252));
+        // ALTERNATING ROW COLORS
+        projectTable.setDefaultRenderer(
+                Object.class,
+                new javax.swing.table.DefaultTableCellRenderer() {
+
+                    @Override
+                    public Component getTableCellRendererComponent(
+                            JTable table,
+                            Object value,
+                            boolean isSelected,
+                            boolean hasFocus,
+                            int row,
+                            int column) {
+
+                        Component component =
+                                super.getTableCellRendererComponent(
+                                        table, value, isSelected,
+                                        hasFocus, row, column
+                                );
+
+                        if (isSelected) {
+                            component.setBackground(new Color(210, 200, 245));
+                        } else if (row % 2 == 0) {
+                            component.setBackground(Color.WHITE);
+                        } else {
+                            component.setBackground(new Color(245, 245, 252));
+                        }
+
+                        return component;
+                    }
                 }
-
-                return component;
-            }
-        });
+        );
 
         projectTable.getTableHeader().setBackground(purple);
         projectTable.getTableHeader().setForeground(Color.WHITE);
@@ -526,13 +503,27 @@ public class ManageProjects extends JFrame {
 
                     if (project != null) {
 
-                        fields[0].setText(project.getProjectTitle());
-                        fields[1].setText(project.getStudentName());
-                        fields[2].setText(project.getEnrollmentNumber());
-                        fields[3].setText(project.getDepartment());
-                        fields[4].setText(project.getTechnology());
+                        fields[0].setText(safe(project.getProjectTitle()));
+                        fields[1].setText(safe(project.getStudentName()));
+                        fields[2].setText(safe(project.getEnrollmentNumber()));
+                        fields[3].setText(safe(project.getDepartment()));
+                        fields[4].setText(safe(project.getTechnology()));
 
-                        descriptionArea.setText(project.getDescription());
+                        projectTypeCombo.setSelectedItem(
+                                project.getProjectType() == null
+                                        ? "Minor Project"
+                                        : project.getProjectType()
+                        );
+
+                        academicYearCombo.setSelectedItem(
+                                project.getAcademicYear() == null
+                                        ? "2024-25"
+                                        : project.getAcademicYear()
+                        );
+
+                        descriptionArea.setText(
+                                safe(project.getDescription())
+                        );
                     }
                 }
             }
@@ -541,8 +532,8 @@ public class ManageProjects extends JFrame {
         // TABLE SCROLL
         JScrollPane tableScroll = new JScrollPane(projectTable);
 
-        tablePanel.add(tableScroll, BorderLayout.CENTER);
         tablePanel.add(searchPanel, BorderLayout.NORTH);
+        tablePanel.add(tableScroll, BorderLayout.CENTER);
 
         // ADD PANELS
         mainPanel.add(leftPanel, BorderLayout.WEST);
@@ -550,13 +541,65 @@ public class ManageProjects extends JFrame {
 
         add(mainPanel, BorderLayout.CENTER);
 
-        // LOAD PROJECTS
         loadProjects();
 
         setVisible(true);
     }
 
-    // BUTTON DESIGN METHOD
+    // CREATE PROJECT OBJECT
+    private Project createProjectFromForm() {
+
+        return new Project(
+                fields[0].getText().trim(),
+                fields[1].getText().trim(),
+                fields[2].getText().trim(),
+                fields[3].getText().trim(),
+                projectTypeCombo.getSelectedItem().toString(),
+                academicYearCombo.getSelectedItem().toString(),
+                fields[4].getText().trim(),
+                descriptionArea.getText().trim(),
+                ""
+        );
+    }
+
+    // FORM VALIDATION
+    private boolean validateForm() {
+
+        if (fields[0].getText().trim().isEmpty()
+                || fields[1].getText().trim().isEmpty()) {
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Project Title and Student Name are required!"
+            );
+
+            return false;
+        }
+
+        return true;
+    }
+
+    // ADD PROJECT TO TABLE
+    private void addProjectToTable(Project project) {
+
+        tableModel.addRow(new Object[]{
+                project.getProjectId(),
+                project.getProjectTitle(),
+                project.getStudentName(),
+                project.getEnrollmentNumber(),
+                project.getDepartment(),
+                project.getProjectType(),
+                project.getAcademicYear(),
+                project.getTechnology()
+        });
+    }
+
+    // SAFE NULL HANDLING
+    private String safe(String value) {
+        return value == null ? "" : value;
+    }
+
+    // BUTTON DESIGN
     private JButton createButton(String text, Color color) {
 
         JButton button = new JButton(text);
@@ -572,7 +615,7 @@ public class ManageProjects extends JFrame {
         return button;
     }
 
-    // CLEAR FORM METHOD
+    // CLEAR FORM
     private void clearForm() {
 
         for (JTextField field : fields) {
@@ -581,30 +624,27 @@ public class ManageProjects extends JFrame {
 
         descriptionArea.setText("");
 
+        projectTypeCombo.setSelectedIndex(0);
+        academicYearCombo.setSelectedIndex(0);
+
         selectedProjectId = -1;
         projectTable.clearSelection();
     }
 
-    // LOAD PROJECTS METHOD
+    // LOAD PROJECTS
     private void loadProjects() {
 
         tableModel.setRowCount(0);
 
         for (Project project : projectDAO.getAllProjects()) {
-
-            tableModel.addRow(new Object[]{
-                    project.getProjectId(),
-                    project.getProjectTitle(),
-                    project.getStudentName(),
-                    project.getEnrollmentNumber(),
-                    project.getDepartment(),
-                    project.getTechnology()
-            });
+            addProjectToTable(project);
         }
 
         if (tableModel.getRowCount() == 0) {
 
-            resultLabel.setText("No projects available. Please add a project.");
+            resultLabel.setText(
+                    "No projects available. Please add a project."
+            );
 
         } else {
 
@@ -612,7 +652,8 @@ public class ManageProjects extends JFrame {
                     "Total Projects: " + tableModel.getRowCount()
             );
         }
-
-
+    }
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(() -> new ManageProjects());
     }
 }

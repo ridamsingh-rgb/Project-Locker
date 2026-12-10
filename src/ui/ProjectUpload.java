@@ -5,7 +5,6 @@ import model.Project;
 
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
-
 import java.awt.*;
 import java.io.File;
 import java.io.IOException;
@@ -26,11 +25,13 @@ public class ProjectUpload extends JFrame {
     private JTextField departmentField;
     private JTextField technologyField;
 
+    private JComboBox<String> projectTypeBox;
+    private JComboBox<String> academicYearBox;
+
     private JTextArea descriptionArea;
     private JTextField folderField;
 
     private File selectedFolder;
-
     private ProjectDAO projectDAO;
 
     public ProjectUpload() {
@@ -38,8 +39,8 @@ public class ProjectUpload extends JFrame {
         projectDAO = new ProjectDAO();
 
         setTitle("Project Locker - Upload Project");
-        setSize(850, 750);
-        setMinimumSize(new Dimension(750, 650));
+        setSize(850, 850);
+        setMinimumSize(new Dimension(750, 700));
         setLocationRelativeTo(null);
         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
 
@@ -61,7 +62,6 @@ public class ProjectUpload extends JFrame {
         header.setBorder(new EmptyBorder(20, 30, 20, 30));
 
         JLabel heading = new JLabel("UPLOAD NEW PROJECT");
-
         heading.setFont(new Font("Arial", Font.BOLD, 25));
         heading.setForeground(WHITE);
 
@@ -73,7 +73,6 @@ public class ProjectUpload extends JFrame {
         subtitle.setForeground(GOLD);
 
         JPanel headerText = new JPanel();
-
         headerText.setLayout(
                 new BoxLayout(headerText, BoxLayout.Y_AXIS)
         );
@@ -116,24 +115,58 @@ public class ProjectUpload extends JFrame {
         departmentField = new JTextField();
         addField(formPanel, gbc, 6, "Department", departmentField);
 
+        // PROJECT TYPE
+        String[] projectTypes = {
+                "Select Project Type",
+                "Minor Project",
+                "Major Project"
+        };
+
+        projectTypeBox = new JComboBox<>(projectTypes);
+        projectTypeBox.setFont(new Font("Arial", Font.PLAIN, 14));
+        projectTypeBox.setPreferredSize(new Dimension(300, 38));
+
+        addComboField(
+                formPanel, gbc, 8,
+                "Project Type", projectTypeBox
+        );
+
+        // ACADEMIC YEAR
+        String[] academicYears = {
+                "Select Academic Year",
+                "2024-25",
+                "2025-26",
+                "2026-27",
+                "2027-28"
+        };
+
+        academicYearBox = new JComboBox<>(academicYears);
+        academicYearBox.setFont(new Font("Arial", Font.PLAIN, 14));
+        academicYearBox.setPreferredSize(new Dimension(300, 38));
+
+        addComboField(
+                formPanel, gbc, 10,
+                "Academic Year", academicYearBox
+        );
+
         // TECHNOLOGY
         technologyField = new JTextField();
-        addField(formPanel, gbc, 8, "Technology", technologyField);
+        addField(formPanel, gbc, 12, "Technology", technologyField);
 
-        // DESCRIPTION
-        JLabel descriptionLabel =
-                new JLabel("Project Description");
+        // DESCRIPTION LABEL
+        JLabel descriptionLabel = new JLabel("Project Description");
 
         descriptionLabel.setFont(
                 new Font("Arial", Font.BOLD, 14)
         );
 
         gbc.gridx = 0;
-        gbc.gridy = 10;
+        gbc.gridy = 14;
         gbc.gridwidth = 2;
 
         formPanel.add(descriptionLabel, gbc);
 
+        // DESCRIPTION AREA
         descriptionArea = new JTextArea(4, 20);
 
         descriptionArea.setFont(
@@ -146,7 +179,7 @@ public class ProjectUpload extends JFrame {
         JScrollPane descriptionScroll =
                 new JScrollPane(descriptionArea);
 
-        gbc.gridy = 11;
+        gbc.gridy = 15;
 
         formPanel.add(descriptionScroll, gbc);
 
@@ -158,7 +191,7 @@ public class ProjectUpload extends JFrame {
                 new Font("Arial", Font.BOLD, 14)
         );
 
-        gbc.gridy = 12;
+        gbc.gridy = 16;
 
         formPanel.add(folderLabel, gbc);
 
@@ -180,7 +213,7 @@ public class ProjectUpload extends JFrame {
         folderPanel.add(folderField, BorderLayout.CENTER);
         folderPanel.add(browseButton, BorderLayout.EAST);
 
-        gbc.gridy = 13;
+        gbc.gridy = 17;
 
         formPanel.add(folderPanel, gbc);
 
@@ -210,16 +243,14 @@ public class ProjectUpload extends JFrame {
         buttonPanel.add(uploadButton);
         buttonPanel.add(resetButton);
 
-        gbc.gridy = 14;
+        gbc.gridy = 18;
 
         formPanel.add(buttonPanel, gbc);
 
         uploadButton.addActionListener(e -> uploadProject());
-
         resetButton.addActionListener(e -> resetForm());
 
         JScrollPane scrollPane = new JScrollPane(formPanel);
-
         scrollPane.setBorder(null);
 
         mainPanel.add(scrollPane, BorderLayout.CENTER);
@@ -227,7 +258,7 @@ public class ProjectUpload extends JFrame {
         add(mainPanel);
     }
 
-    // ADD FORM FIELD
+    // ADD TEXT FIELD
     private void addField(
             JPanel panel,
             GridBagConstraints gbc,
@@ -259,6 +290,32 @@ public class ProjectUpload extends JFrame {
         gbc.gridy = row + 1;
 
         panel.add(field, gbc);
+    }
+
+    // ADD COMBO BOX FIELD
+    private void addComboField(
+            JPanel panel,
+            GridBagConstraints gbc,
+            int row,
+            String labelText,
+            JComboBox<String> comboBox
+    ) {
+
+        JLabel label = new JLabel(labelText);
+
+        label.setFont(
+                new Font("Arial", Font.BOLD, 14)
+        );
+
+        gbc.gridx = 0;
+        gbc.gridy = row;
+        gbc.gridwidth = 2;
+
+        panel.add(label, gbc);
+
+        gbc.gridy = row + 1;
+
+        panel.add(comboBox, gbc);
     }
 
     // BUTTON STYLE
@@ -311,7 +368,6 @@ public class ProjectUpload extends JFrame {
             }
 
             selectedFolder = folder;
-
             folderField.setText(folder.getAbsolutePath());
         }
     }
@@ -327,7 +383,6 @@ public class ProjectUpload extends JFrame {
         for (Path part : relativePath) {
 
             if (part.toString().equalsIgnoreCase(".git")) {
-
                 return true;
             }
         }
@@ -377,7 +432,6 @@ public class ProjectUpload extends JFrame {
         } catch (RuntimeException e) {
 
             if (e.getCause() instanceof IOException) {
-
                 throw (IOException) e.getCause();
             }
 
@@ -399,7 +453,6 @@ public class ProjectUpload extends JFrame {
                     .toArray(Path[]::new);
 
             for (Path path : allPaths) {
-
                 Files.deleteIfExists(path);
             }
         }
@@ -415,13 +468,21 @@ public class ProjectUpload extends JFrame {
         String technology = technologyField.getText().trim();
         String description = descriptionArea.getText().trim();
 
+        String projectType =
+                projectTypeBox.getSelectedItem().toString();
+
+        String academicYear =
+                academicYearBox.getSelectedItem().toString();
+
         // VALIDATION
         if (title.isEmpty()
                 || student.isEmpty()
                 || enrollment.isEmpty()
                 || department.isEmpty()
                 || technology.isEmpty()
-                || description.isEmpty()) {
+                || description.isEmpty()
+                || projectType.equals("Select Project Type")
+                || academicYear.equals("Select Academic Year")) {
 
             JOptionPane.showMessageDialog(
                     this,
@@ -480,6 +541,8 @@ public class ProjectUpload extends JFrame {
                     student,
                     enrollment,
                     department,
+                    projectType,
+                    academicYear,
                     technology,
                     description,
                     folderPath
@@ -516,9 +579,7 @@ public class ProjectUpload extends JFrame {
             if (destination != null) {
 
                 try {
-
                     deleteFolder(destination);
-
                 } catch (IOException ignored) {
                 }
             }
@@ -542,6 +603,9 @@ public class ProjectUpload extends JFrame {
         enrollmentField.setText("");
         departmentField.setText("");
         technologyField.setText("");
+
+        projectTypeBox.setSelectedIndex(0);
+        academicYearBox.setSelectedIndex(0);
 
         descriptionArea.setText("");
         folderField.setText("");
