@@ -6,20 +6,36 @@ import java.sql.SQLException;
 
 public class DBConnection {
 
-    private static final String URL =
-            "jdbc:mysql://localhost:3306/project_locker";
+    private static final String HOST =
+            System.getenv("DB_HOST");
 
-    private static final String USER = "root";
+    private static final String PORT =
+            System.getenv("DB_PORT");
+
+    private static final String DATABASE =
+            System.getenv("DB_NAME");
+
+    private static final String USER =
+            System.getenv("DB_USER");
 
     private static final String PASSWORD =
             System.getenv("DB_PASSWORD");
 
     public static Connection getConnection() throws SQLException {
 
-        if (PASSWORD == null || PASSWORD.isEmpty()) {
-            throw new SQLException("Database password not configured!");
+        if (HOST == null || PORT == null ||
+                DATABASE == null || USER == null ||
+                PASSWORD == null) {
+
+            throw new SQLException(
+                    "Cloud database configuration missing!"
+            );
         }
 
-        return DriverManager.getConnection(URL, USER, PASSWORD);
+        String url = "jdbc:mysql://" + HOST + ":" + PORT +
+                "/" + DATABASE +
+                "?sslMode=REQUIRED&serverTimezone=UTC";
+
+        return DriverManager.getConnection(url, USER, PASSWORD);
     }
 }

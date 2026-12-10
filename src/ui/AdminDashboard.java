@@ -118,12 +118,7 @@ public class AdminDashboard extends JFrame {
                 "UPLOAD PROJECT",
                 "Add new student projects to the Project Locker database.",
                 "Upload Project",
-                () -> JOptionPane.showMessageDialog(
-                        this,
-                        "Project Upload module will be connected next.",
-                        "Upload Project",
-                        JOptionPane.INFORMATION_MESSAGE
-                )
+                () -> new ProjectUpload()
         );
 
         // Manage Projects Card
